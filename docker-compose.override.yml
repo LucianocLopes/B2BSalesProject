@@ -1,0 +1,13 @@
+# Aplicado AUTOMATICAMENTE por `docker compose up` (modo desenvolvimento).
+# Em produção, ignore-o com:  docker compose -f docker-compose.yml up -d --build
+services:
+  web:
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      DJANGO_DEBUG: "1"
+    volumes:
+      - .:/app   # código local refletido no container (recarrega ao salvar)
+
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"   # permite conectar com DBeaver/pgAdmin no seu PC
