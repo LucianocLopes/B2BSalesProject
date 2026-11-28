@@ -1,3 +1,26 @@
 {
-    "python.terminal.useEnvFile": true
+    "python.terminal.useEnvFile": true,
+
+    // --- Testes (Test Explorer / ícone de frasco) ---
+    // Usa pytest-django só como "ponte" para o Test Explorer do VS Code.
+    // Os testes continuam escritos com django.test (unittest). Veja pytest.ini.
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+        "."
+    ],
+
+    // --- Editor ---
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true,
+        ".pytest_cache": true
+    },
+    "files.associations": {
+        "**/templates/**/*.html": "django-html"
+    },
+    "[python]": {
+        "editor.formatOnSave": false,
+        "editor.tabSize": 4
+    }
 }

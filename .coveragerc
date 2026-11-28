@@ -1,0 +1,26 @@
+[run]
+source = .
+branch = True
+omit =
+    .venv/*
+    venv/*
+    */migrations/*
+    */tests/*
+    */tests.py
+    */site-packages/*
+    htmlcov/*
+
+[report]
+show_missing = True
+skip_covered = False
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+
+[html]
+directory = htmlcov
+
+[xml]
+# Usado pela extensão "Coverage Gutters" para pintar linhas no editor
+output = coverage.xml

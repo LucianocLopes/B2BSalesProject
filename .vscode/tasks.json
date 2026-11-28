@@ -1,0 +1,93 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Django: Rodar todos os testes",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["manage.py", "test", "--verbosity", "2"],
+            "group": { "kind": "test", "isDefault": true },
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Django: Rodar testes de um módulo/classe/método",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["manage.py", "test", "${input:testLabel}", "--verbosity", "2"],
+            "group": "test",
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Django: Testes em paralelo (mais rápido)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["manage.py", "test", "--parallel", "--verbosity", "1"],
+            "group": "test",
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Cobertura: executar testes",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["-m", "coverage", "run", "manage.py", "test"],
+            "group": "test",
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Cobertura: relatório no terminal",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["-m", "coverage", "report", "-m"],
+            "group": "test",
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Cobertura: gerar HTML (htmlcov/index.html)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["-m", "coverage", "html"],
+            "group": "test",
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Cobertura: testes + relatório + HTML",
+            "dependsOn": [
+                "Cobertura: executar testes",
+                "Cobertura: relatório no terminal",
+                "Cobertura: gerar HTML (htmlcov/index.html)"
+            ],
+            "dependsOrder": "sequence",
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "Django: Verificar projeto (check)",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["manage.py", "check"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Django: Runserver",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["manage.py", "runserver"],
+            "isBackground": true,
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "testLabel",
+            "type": "promptString",
+            "description": "Alvo do teste (ex.: core, core.tests.test_views, core.tests.test_views.IndexViewTests.test_get_retorna_200)",
+            "default": "core"
+        }
+    ]
+}
