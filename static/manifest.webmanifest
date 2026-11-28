@@ -1,0 +1,16 @@
+{
+  "name": "B2B Sales",
+  "short_name": "B2B Sales",
+  "description": "Clientes, visitas, estoque, avaliação e propostas, tudo em um só lugar.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "/static/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/img/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
