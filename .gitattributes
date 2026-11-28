@@ -1,0 +1,6 @@
+# Normaliza fins de linha. Scripts .sh PRECISAM ser LF, senão quebram no Linux/Docker
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

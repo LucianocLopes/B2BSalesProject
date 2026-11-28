@@ -52,5 +52,4 @@ class IndexViewTests(TestCase):
 
     def test_contexto_contem_request(self):
         response = self.client.get(self.url)
-        request = response.context.get("request", response.wsgi_request)
-        self.assertEqual(request.path, "/")
+        self.assertEqual(response.context["request"].path, "/")

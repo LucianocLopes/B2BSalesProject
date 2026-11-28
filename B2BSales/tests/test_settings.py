@@ -1,9 +1,10 @@
 from datetime import date, datetime, timezone as dt_timezone
+from importlib.util import find_spec
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.messages import constants as message_constants
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.contrib.auth.password_validation import validate_password
 from django.template import engines
 from django.test import SimpleTestCase
@@ -47,11 +48,6 @@ class SettingsGeraisTests(SimpleTestCase):
     def test_urls_de_static_e_media(self):
         self.assertEqual(settings.STATIC_URL, "/static/")
         self.assertEqual(settings.MEDIA_URL, "/media/")
-
-    def test_banco_padrao_e_sqlite(self):
-        self.assertEqual(
-            settings.DATABASES["default"]["ENGINE"], "django.db.backends.sqlite3"
-        )
 
     def test_message_tags_mapeia_error_para_danger(self):
         self.assertEqual(settings.MESSAGE_TAGS[message_constants.ERROR], "danger")
@@ -184,11 +180,10 @@ class SettingsPorAmbienteTests(SimpleTestCase):
         self.assertEqual(cfg.ALLOWED_HOSTS, ["a.com", "b.com"])
 
 
-class ProblemasConhecidosDoSettingsTests(SimpleTestCase):
-    """Testes que FALHAM de propósito enquanto o settings tiver os problemas abaixo.
+class CorrecoesDoSettingsTests(SimpleTestCase):
+    """Regressão de bugs encontrados na primeira análise do settings.py.
 
-    Cada teste descreve o comportamento correto esperado. Quando o problema for
-    corrigido em settings.py, o teste passa a ser verde.
+    Se algum destes testes falhar, o bug descrito na docstring voltou.
     """
 
     def test_base_dir_aponta_para_a_raiz_do_projeto(self):
@@ -224,3 +219,108 @@ class ProblemasConhecidosDoSettingsTests(SimpleTestCase):
         for diretorio in settings.TEMPLATES[0]["DIRS"]:
             with self.subTest(diretorio=str(diretorio)):
                 self.assertTrue(Path(diretorio).is_absolute())
+
+
+class BancoDeDadosTests(SimpleTestCase):
+    """DATABASE_URL -> settings.DATABASES (isolado do ambiente de execução)."""
+
+    def test_sem_database_url_usa_sqlite_na_raiz_do_projeto(self):
+        cfg = carregar_settings({})
+        banco = cfg.DATABASES["default"]
+        self.assertEqual(banco["ENGINE"], "django.db.backends.sqlite3")
+        self.assertEqual(banco["NAME"], RAIZ_DO_PROJETO / "db.sqlite3")
+
+    def test_database_url_vazia_usa_sqlite(self):
+        cfg = carregar_settings({"DATABASE_URL": "   "})
+        self.assertEqual(
+            cfg.DATABASES["default"]["ENGINE"], "django.db.backends.sqlite3"
+        )
+
+    def test_postgres_completo(self):
+        cfg = carregar_settings(
+            {"DATABASE_URL": "postgres://usuario:segredo@db:5432/b2bsalesbd"}
+        )
+        banco = cfg.DATABASES["default"]
+        self.assertEqual(banco["ENGINE"], "django.db.backends.postgresql")
+        self.assertEqual(banco["NAME"], "b2bsalesbd")
+        self.assertEqual(banco["USER"], "usuario")
+        self.assertEqual(banco["PASSWORD"], "segredo")
+        self.assertEqual(banco["HOST"], "db")
+        self.assertEqual(banco["PORT"], "5432")
+
+    def test_esquema_postgresql_tambem_e_aceito(self):
+        cfg = carregar_settings({"DATABASE_URL": "postgresql://u:p@h/n"})
+        self.assertEqual(
+            cfg.DATABASES["default"]["ENGINE"], "django.db.backends.postgresql"
+        )
+
+    def test_senha_com_caracteres_especiais_codificados(self):
+        cfg = carregar_settings({"DATABASE_URL": "postgres://u:p%40ss%3A%2F@h:5432/n"})
+        self.assertEqual(cfg.DATABASES["default"]["PASSWORD"], "p@ss:/")
+
+    def test_porta_ausente_fica_vazia(self):
+        cfg = carregar_settings({"DATABASE_URL": "postgres://u:p@h/n"})
+        self.assertEqual(cfg.DATABASES["default"]["PORT"], "")
+
+    def test_esquema_nao_suportado_levanta_erro(self):
+        with self.assertRaises(ImproperlyConfigured):
+            carregar_settings({"DATABASE_URL": "mysql://u:p@h/n"})
+
+
+class EstaticosEProxyTests(SimpleTestCase):
+    """STATIC_ROOT, WhiteNoise, CSRF e proxy reverso (uso em Docker/produção)."""
+
+    def test_static_root(self):
+        self.assertEqual(
+            carregar_settings({}).STATIC_ROOT, RAIZ_DO_PROJETO / "staticfiles"
+        )
+
+    def test_staticfiles_dirs_so_existe_se_a_pasta_static_existir(self):
+        cfg = carregar_settings({})
+        if (RAIZ_DO_PROJETO / "static").is_dir():
+            self.assertEqual(cfg.STATICFILES_DIRS, [RAIZ_DO_PROJETO / "static"])
+        else:
+            self.assertFalse(hasattr(cfg, "STATICFILES_DIRS"))
+
+    def test_whitenoise_so_e_ativado_quando_instalado(self):
+        cfg = carregar_settings({})
+        mw = "whitenoise.middleware.WhiteNoiseMiddleware"
+        if find_spec("whitenoise"):
+            self.assertEqual(cfg.MIDDLEWARE.index(mw), 1)  # logo após o SecurityMiddleware
+            self.assertEqual(
+                cfg.STORAGES["staticfiles"]["BACKEND"],
+                "whitenoise.storage.CompressedStaticFilesStorage",
+            )
+        else:
+            self.assertNotIn(mw, cfg.MIDDLEWARE)
+
+    def test_csrf_trusted_origins_lista(self):
+        cfg = carregar_settings(
+            {"DJANGO_CSRF_TRUSTED_ORIGINS": "https://a.com, https://b.com"}
+        )
+        self.assertEqual(cfg.CSRF_TRUSTED_ORIGINS, ["https://a.com", "https://b.com"])
+
+    def test_csrf_trusted_origins_padrao_vazio(self):
+        self.assertEqual(carregar_settings({}).CSRF_TRUSTED_ORIGINS, [])
+
+    def test_allowed_hosts_ignora_espacos_e_itens_vazios(self):
+        cfg = carregar_settings(
+            {"DJANGO_DEBUG": "0", "DJANGO_ALLOWED_HOSTS": " a.com , ,b.com,"}
+        )
+        self.assertEqual(cfg.ALLOWED_HOSTS, ["a.com", "b.com"])
+
+    def test_trust_proxy_ligado(self):
+        cfg = carregar_settings({"TRUST_PROXY": "1"})
+        self.assertEqual(
+            cfg.SECURE_PROXY_SSL_HEADER, ("HTTP_X_FORWARDED_PROTO", "https")
+        )
+        self.assertTrue(cfg.USE_X_FORWARDED_HOST)
+        self.assertTrue(cfg.SESSION_COOKIE_SECURE)
+        self.assertTrue(cfg.CSRF_COOKIE_SECURE)
+
+    def test_trust_proxy_desligado_por_padrao(self):
+        for env in ({}, {"TRUST_PROXY": "0"}):
+            with self.subTest(env=env):
+                cfg = carregar_settings(env)
+                self.assertFalse(hasattr(cfg, "SECURE_PROXY_SSL_HEADER"))
+                self.assertFalse(hasattr(cfg, "SESSION_COOKIE_SECURE"))

@@ -1,0 +1,21 @@
+# Segredos e ambiente local (NUNCA entram na imagem)
+.env
+.venv
+venv/
+.git
+.gitignore
+
+# Lixo / gerados
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+db.sqlite3
+media/
+staticfiles/
+
+# Editor
+.vscode/
+.idea/

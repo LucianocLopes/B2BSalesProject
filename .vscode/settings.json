@@ -6,9 +6,7 @@
     // Os testes continuam escritos com django.test (unittest). Veja pytest.ini.
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true,
-    "python.testing.pytestArgs": [
-        "."
-    ],
+    "python.testing.pytestArgs": ["."],
 
     // --- Editor ---
     "files.exclude": {

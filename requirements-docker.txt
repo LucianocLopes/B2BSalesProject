@@ -1,0 +1,6 @@
+# Dependências extras usadas apenas na imagem Docker / produção.
+-r requirements.txt
+
+gunicorn>=23.0        # servidor WSGI de produção
+whitenoise>=6.9       # serve arquivos estáticos pelo próprio Gunicorn
+psycopg[binary]>=3.2  # driver do PostgreSQL
