@@ -1,0 +1,34 @@
+{% load static %}<!doctype html>
+<html lang="pt-br" class="{% if preferencias.tema == 'escuro' %}dark{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>B2B Sales</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="B2B Sales">
+  <link rel="manifest" href="{% static 'b2bsales/manifest.webmanifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'b2bsales/icons/apple-touch-icon.png' %}">
+  {% comment %} <script>
+    // Tema aplicado antes da pintura da página, para não piscar.
+    (function () {
+      var tema = "{{ preferencias.tema|default:'sistema' }}";
+      var escuro = tema === "escuro" || (tema === "sistema" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", escuro);
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: { extend: { colors: { marca: { 50: "#eef2ff", 100: "#e0e7ff", 500: "#6366f1", 600: "#4f46e5", 700: "#4338ca" } } } }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+  <script src="{% static 'crm/js/app.js' %}" defer></script> {% endcomment %}
+</head>
+<body>
+    {% block content_main %}
+    {% endblock %}
+</body>
+</html>

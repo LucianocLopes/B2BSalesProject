@@ -6,5 +6,5 @@ from django.urls import include, path
 
 urlpatterns = [
             path("admin/", admin.site.urls),
-        ]
-#path("", include("B2BSales.urls"))] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+            path("", include("core.urls")),
+        ] # + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
