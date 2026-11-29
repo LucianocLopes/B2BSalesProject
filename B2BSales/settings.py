@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
     #MY APPS
     'core',
+    'stok',
 ]
 
 MIDDLEWARE = [
@@ -122,6 +123,8 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+
+USE_THOUSAND_SEPARATOR = True
 
 # Destino do `collectstatic` (usado no Docker/produção).
 STATIC_ROOT = BASE_DIR / "staticfiles"

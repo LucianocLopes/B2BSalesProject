@@ -1,0 +1,375 @@
+{% extends "stok/index.html" %}
+{% load humanize static %}
+
+{% block content_stok %}
+
+<!-- Fundo padrão da página em azul índigo escuro -->
+<div class="bg-indigo-950 p-3 sm:p-2 text-indigo-100">
+  
+  <!-- Container colapsável (remova "open" se quiser que comece fechado) -->
+  <details class="group bg-indigo-900/40 border border-indigo-800/80 rounded-2xl shadow-2xl overflow-hidden">
+    <!-- Barra de cabeçalho / Botão para ocultar ou estender -->
+    <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none px-4 sm:px-5 py-3 flex items-center justify-between hover:bg-indigo-900/60 transition">
+      <div class="flex items-center gap-2.5">
+        <!-- Ícone de filtro -->
+        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+        </svg>
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Filtros</span>
+      </div>
+
+      <!-- Botão visual que alterna o texto e gira a seta -->
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-indigo-200 bg-indigo-950/70 border border-indigo-700/70 rounded-lg group-hover:border-indigo-500 transition">
+        <span class="group-open:hidden">Estender filtros</span>
+        <span class="hidden group-open:inline">Ocultar filtros</span>
+        <svg class="w-3.5 h-3.5 text-indigo-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </span>
+    </summary>
+    
+    <form method="get" class="p-4 sm:p-5 pt-2 border-t border-indigo-800/60 space-y-4">      
+      <input type="hidden" name="per_page" value="{{ por_pagina }}">
+
+      <!-- DIV DE JUNÇÃO: Envolve os dois lados e os botões com destaque discreto -->
+      <div class="bg-indigo-900/40 border border-indigo-800/80 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+
+        <!-- Grid dividido em duas metades iguais em telas grandes (lg:grid-cols-2) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+          
+          <!-- METADE ESQUERDA: Dados do Veículo -->
+          <div class="bg-indigo-900/90 border border-indigo-700/50 rounded-xl p-5 shadow-md space-y-5 flex flex-col justify-between">
+            
+            <!-- Seção 1: Identificação do Veículo -->
+            <fieldset class="space-y-3">
+              <legend class="w-full text-xs font-semibold uppercase tracking-wider text-indigo-300 border-b border-indigo-800 pb-1.5">
+                Identificação do Veículo
+              </legend>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">Placa</label>
+                  <input 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="placa" 
+                    value="{{ filtros.placa }}" 
+                    placeholder="Ex: ABC-1234" 
+                    aria-label="Placa">
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">Marca</label>
+                  <select 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="marca" 
+                    aria-label="Marca">
+                    <option value="" class="bg-indigo-950">Todas as marcas</option>
+                    {% for o in marcas %}
+                      <option value="{{ o.pk }}" class="bg-indigo-950"{% if filtros.marca == o.pk|stringformat:"s" %} selected{% endif %}>{{ o.nome }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">Modelo</label>
+                  <input 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="modelo" 
+                    value="{{ filtros.modelo }}" 
+                    placeholder="Ex: Onix, Corolla..." 
+                    aria-label="Modelo">
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Seção 2: Características e Localização -->
+            <fieldset class="space-y-3">
+              <legend class="w-full text-xs font-semibold uppercase tracking-wider text-indigo-300 border-b border-indigo-800 pb-1.5">
+                Características &amp; Localização
+              </legend>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">Cor</label>
+                  <input 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="cor" 
+                    value="{{ filtros.cor }}" 
+                    placeholder="Ex: Prata, Preto..." 
+                    aria-label="Cor">
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">Loja</label>
+                  <select 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="loja" 
+                    aria-label="Loja">
+                    <option value="" class="bg-indigo-950">Todas as lojas</option>
+                    {% for o in lojas %}
+                      <option value="{{ o.pk }}" class="bg-indigo-950"{% if filtros.loja == o.pk|stringformat:"s" %} selected{% endif %}>{{ o.nome }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+          </div>
+
+          <!-- METADE DIREITA: Quilometragem e Valores -->
+          <div class="bg-indigo-900/90 border border-indigo-700/50 rounded-xl p-5 shadow-md space-y-5 flex flex-col justify-between">
+            
+            <!-- Seção 3: Quilometragem -->
+            <fieldset class="space-y-3">
+              <legend class="w-full text-xs font-semibold uppercase tracking-wider text-indigo-300 border-b border-indigo-800 pb-1.5">
+                Quilometragem
+              </legend>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">KM mínima</label>
+                  <input 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="km_min" 
+                    value="{{ filtros.km_min }}" 
+                    placeholder="Ex: 10000" 
+                    aria-label="KM mínimo" 
+                    inputmode="numeric">
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">KM máxima</label>
+                  <input 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="km_max" 
+                    value="{{ filtros.km_max }}" 
+                    placeholder="Ex: 80000" 
+                    aria-label="KM máximo" 
+                    inputmode="numeric">
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Seção 4: Preço e Margem -->
+            <fieldset class="space-y-3">
+              <legend class="w-full text-xs font-semibold uppercase tracking-wider text-indigo-300 border-b border-indigo-800 pb-1.5">
+                Preço &amp; Margem
+              </legend>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">Preço final máx.</label>
+                  <input 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="preco_max" 
+                    value="{{ filtros.preco_max }}" 
+                    placeholder="R$ 0,00" 
+                    aria-label="Preço final máximo" 
+                    inputmode="decimal">
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">Margem mín. (R$)</label>
+                  <input 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="margem_valor_min" 
+                    value="{{ filtros.margem_valor_min }}" 
+                    placeholder="R$ 0,00" 
+                    aria-label="Margem mínima em reais" 
+                    inputmode="decimal">
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-indigo-200 mb-1">Margem mín. (%)</label>
+                  <input 
+                    class="w-full min-w-0 px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-950/60 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 transition" 
+                    name="margem_min" 
+                    value="{{ filtros.margem_min }}" 
+                    placeholder="Ex: 10" 
+                    aria-label="Margem mínima em percentual" 
+                    inputmode="decimal">
+                </div>
+              </div>
+            </fieldset>
+
+          </div>
+
+        </div>
+
+        <!-- Botões de Ação do Filtro (unificados na base do bloco) -->
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-indigo-800/70">
+          <a class="px-3 py-1.5 text-xs font-medium text-indigo-300 hover:text-white hover:underline transition" href="{% url 'stok:estoque' %}">
+            Limpar filtros
+          </a>
+          <button type="submit" class="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
+            Filtrar estoque
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </details>
+</div>
+<div class="min-h-screen bg-indigo-950 p-1 sm:p-1 text-indigo-100">
+  <!-- BARRA SUPERIOR DE PAGINAÇÃO -->
+  <nav class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-indigo-800/70" aria-label="Paginação do estoque">
+    <!-- Seletor "Por página" -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-xs text-indigo-300 mr-1">Por página:</span>
+      {% for n in tamanhos %}
+        <a class="px-2.5 py-1 text-xs font-medium rounded-lg border transition {% if n == por_pagina %}bg-indigo-600 text-white border-indigo-500 shadow-xs{% else %}bg-indigo-950/60 text-indigo-200 border-indigo-700/70 hover:bg-indigo-800{% endif %}" href="?{{ base_qs }}{% if base_qs %}&{% endif %}per_page={{ n }}">{{ n }}</a>
+      {% endfor %}
+    </div>
+
+    <!-- Controles de Página Anterior / Próxima e Contador -->
+    <div class="flex flex-wrap items-center gap-2">
+      {% if page.has_previous %}
+        <a class="px-2.5 py-1 text-xs font-medium text-indigo-200 bg-indigo-950/60 border border-indigo-700/70 rounded-lg hover:bg-indigo-800 transition" href="?{{ base_qs }}{% if base_qs %}&{% endif %}per_page={{ por_pagina }}&page={{ page.previous_page_number }}">‹ Anterior</a>
+      {% endif %}
+      <span class="text-xs text-indigo-200">
+        Página <strong class="font-semibold text-white">{{ page.number }}</strong> de {{ page.paginator.num_pages }} · {{ page.paginator.count }} veículo(s)
+      </span>
+      {% if page.has_next %}
+        <a class="px-2.5 py-1 text-xs font-medium text-indigo-200 bg-indigo-950/60 border border-indigo-700/70 rounded-lg hover:bg-indigo-800 transition" href="?{{ base_qs }}{% if base_qs %}&{% endif %}per_page={{ por_pagina }}&page={{ page.next_page_number }}">Próxima ›</a>
+      {% endif %}
+    </div>
+  </nav>
+  <!-- Tabela com rolagem e cabeçalho fixo (mesma linguagem visual dos filtros) -->
+  <form action="" method="get" class="mt-4">
+    <div class="bg-indigo-900/40 border border-indigo-800/80 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+
+      <!-- Container com rolagem interna e bordas arredondadas -->
+      <div class="max-h-[calc(100vh-340px)] min-h-[220px] overflow-y-auto bg-indigo-900/90 border border-indigo-700/50 rounded-xl shadow-md">
+        <table class="w-full text-xs text-left align-middle border-collapse text-indigo-100">
+          
+          <!-- Cabeçalho fixo (Sticky) em índigo escuro -->
+          <thead class="sticky top-0 z-10 bg-indigo-950/95 backdrop-blur-xs text-indigo-300 text-[11px] font-semibold uppercase tracking-wider shadow-[inset_0_-1px_0_rgba(67,56,202,0.7)]">
+            <tr>
+              <th class="p-3 w-8 text-center"></th>
+              <th class="p-3 w-[200px]">Placa | Laudo</th>
+              <th class="p-3">Veículo</th>
+              <th class="p-3">FIPE</th>
+              <th class="p-3 text-right">Valor Venda(R$)</th>
+              <th class="p-3 text-center">Calcular</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-indigo-800/60">
+            {% for v in page %}
+            <tr id="linha-{{ v.pk }}" class="hover:bg-indigo-800/50 transition-colors">
+              
+              <!-- Checkbox -->
+              <td class="p-3 text-center">
+                <input 
+                  type="checkbox" 
+                  name="ids" 
+                  value="{{ v.pk }}" 
+                  class="rounded bg-indigo-950/80 border-indigo-600 text-indigo-500 focus:ring-indigo-400 focus:ring-offset-indigo-950" 
+                  aria-label="Selecionar {{ v.placa }} para lote ou proposta">
+              </td>
+
+              <!-- Placa -->
+              <td class="p-3">
+                {% if v.laudo_link %}
+                  <span class="font-bold tracking-wide" style="color:#{{ v.laudo.cor_hex|default:'e0e7ff' }}">{{ v.placa }}</span>
+                  <br>
+                  <a href="{{ v.laudo_link }}" target="_blank" rel="noopener"
+                    <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold text-white rounded-md shadow-xs" style="background:#{{ v.laudo.cor_hex|default:'312e81' }}">{{ v.laudo.descricao|default:"Sem laudo" }}</span>
+                  </a>
+                {% else %}
+                  <span class="font-bold tracking-wide" style="color:#{{ v.laudo.cor_hex|default:'e0e7ff' }}">{{ v.placa }}</span>
+                  <br>
+                  <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold text-white rounded-md shadow-xs" style="background:#{{ v.laudo.cor_hex|default:'312e81' }}">{{ v.laudo.descricao|default:"Sem laudo" }}</span>
+                {% endif %}
+              </td>
+
+              <!-- Veículo -->
+              <td class="p-3">
+                <a href="{% url 'stok:veiculo_detalhe' v.pk %}" 
+                  data-open-modal="{% url 'stok:veiculo_detalhe' v.pk %}"
+                  class="font-semibold text-white hover:text-indigo-300 hover:underline transition">
+                  {{ v.marca|default:"" }} {{ v.modelo }}
+                </a>
+                <br>
+                <span class="text-indigo-300/80 text-[11px]">{{ v.cor }} · {{ v.km }} km</span>
+              </td>
+
+              <!-- FIPE -->
+              <td class="p-3 text-indigo-200 tabular-nums">
+                <span>{% if v.valor_fipe %}R$ {{ v.valor_fipe|floatformat:2|intcomma }}{% else %}—{% endif %}</span>
+                <br>
+                <span class="text-indigo-300/80 text-[11px]">Cód. {{ v.codigo_fipe|default:"—" }}</span><br>
+              </td>
+
+              <!-- Preço de venda -->
+              <td class="p-3 text-right text-indigo-200 tabular-nums whitespace-nowrap">
+                R$ {{ v.valor_chamada_com_desconto|floatformat:2|intcomma }}
+                <br>
+                <span id="margem-pct-{{ v.pk }}" class="text-[11px] text-indigo-300">
+                  {% if v.margem_valor is None %}—{% else %}R$ {{ v.margem_valor|floatformat:2|intcomma }}{% endif %}
+                  | 
+                  {% if v.margem_pct is None %}—{% else %}{{ v.margem_pct|floatformat:2 }}%{% endif %}
+                </span>
+              </td>
+
+              <!-- Botão Calcular -->
+              <td class="p-3 text-center">
+                <a 
+                  href="{% url 'stok:veiculo_calcular' v.pk %}" 
+                  data-open-modal="{% url 'stok:veiculo_calcular' v.pk %}"
+                  title="Calculadora de desconto"
+                  aria-label="Calcular desconto de {{ v.placa }}"
+                  class="inline-flex items-center justify-center p-2 text-indigo-200 bg-indigo-950/80 border border-indigo-600/70 rounded-lg hover:bg-indigo-600 hover:text-white hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                  </svg>
+                </a>
+              </td>
+
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="9" class="p-8 text-center text-indigo-300">
+                Nenhum veículo encontrado com os filtros selecionados.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+
+      <!-- Ações em lote (rodapé unificado do card da tabela) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-indigo-800/70">
+        <nav class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-indigo-800/70" aria-label="Paginação do estoque">
+          <!-- Controles de Página Anterior / Próxima e Contador -->
+          <div class="flex flex-wrap items-center gap-2">
+            {% if page.has_previous %}
+              <a class="px-2.5 py-1 text-xs font-medium text-indigo-200 bg-indigo-950/60 border border-indigo-700/70 rounded-lg hover:bg-indigo-800 transition" href="?{{ base_qs }}{% if base_qs %}&{% endif %}per_page={{ por_pagina }}&page={{ page.previous_page_number }}">‹ Anterior</a>
+            {% endif %}
+            <span class="text-xs text-indigo-200">
+              Página <strong class="font-semibold text-white">{{ page.number }}</strong> de {{ page.paginator.num_pages }} · {{ page.paginator.count }} veículo(s)
+            </span>
+            {% if page.has_next %}
+              <a class="px-2.5 py-1 text-xs font-medium text-indigo-200 bg-indigo-950/60 border border-indigo-700/70 rounded-lg hover:bg-indigo-800 transition" href="?{{ base_qs }}{% if base_qs %}&{% endif %}per_page={{ por_pagina }}&page={{ page.next_page_number }}">Próxima ›</a>
+            {% endif %}
+          </div>
+        </nav>
+      
+        <span class="text-xs text-indigo-300" id="info">
+          Marque veículos para formar um lote ou montar uma proposta.
+        </span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button class="px-4 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 transition" formaction="{% url 'stok:lote' %}" formmethod="get">
+            Simular lote
+          </button>
+          <button class="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition" formaction="{% url 'stok:proposta_nova' %}" formmethod="get">
+            Montar proposta
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </form>
+</div>
+{% endblock %}

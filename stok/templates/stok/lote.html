@@ -1,0 +1,96 @@
+{% extends "stok/index.html" %}
+{% load humanize %}
+{% block title %}Formação de lote{% endblock %}
+
+{% block content_stok %}
+<div class="space-y-4">
+
+  <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-indigo-800">
+    <div class="space-y-1">
+      <h4 class="text-base font-bold text-white tracking-tight">Formação de lote</h4>
+      <p class="text-xs text-indigo-300">{{ qtd }} veículo(s) · o máximo de desconto de cada um depende do tamanho do lote.</p>
+    </div>
+    <a href="{% url 'stok:estoque' %}" class="text-xs font-medium text-indigo-300 hover:text-white hover:underline">‹ Voltar ao estoque</a>
+  </div>
+
+  {% if not tem_metrica %}
+  <div class="p-3 text-xs bg-amber-950/70 border border-amber-700 text-amber-100 rounded-lg">
+    <strong>Sem métrica vigente.</strong> Nenhum desconto é permitido até que a coordenação defina a métrica do dia.
+  </div>
+  {% endif %}
+
+  {% if erros %}
+  <div role="alert" class="p-3 text-xs bg-rose-950/80 border border-rose-700 text-rose-100 rounded-lg space-y-1">
+    <p class="font-semibold">Corrija os descontos abaixo:</p>
+    <ul class="list-disc pl-5">{% for e in erros %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="get" action="{% url 'stok:lote' %}" class="space-y-4">
+    {% for pk in ids %}<input type="hidden" name="ids" value="{{ pk }}">{% endfor %}
+
+    <div class="overflow-x-auto bg-indigo-950/60 border border-indigo-800/80 rounded-xl">
+      <table class="w-full text-xs text-left border-collapse">
+        <thead class="bg-indigo-950 text-indigo-300 text-[11px] uppercase">
+          <tr>
+            <th class="p-3">Veículo</th>
+            <th class="p-3 text-right">Pátio</th>
+            <th class="p-3 text-right">Chamada c/ DT</th>
+            <th class="p-3 text-right" title="Desconto base + faixa de pátio + escalonamento do lote">Máximo (%)</th>
+            <th class="p-3 w-32">Desconto (%)</th>
+            <th class="p-3 text-right">Preço final</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-indigo-800/60">
+          {% for l in linhas %}
+          <tr class="{% if l.erro %}bg-rose-950/30{% endif %}">
+            <td class="p-3">
+              <div class="font-semibold text-white">{{ l.item.veiculo.marca|default:"" }} {{ l.item.veiculo.modelo }}</div>
+              <div class="text-[11px] text-indigo-300">{{ l.item.veiculo.placa }} · {{ l.item.veiculo.cor|default:"—" }} · {{ l.item.veiculo.km|intcomma }} km</div>
+            </td>
+            <td class="p-3 text-right tabular-nums">{{ l.item.veiculo.tempo_patio }} d</td>
+            <td class="p-3 text-right tabular-nums">R$ {{ l.item.preco_tabela|floatformat:2|intcomma }}</td>
+            <td class="p-3 text-right tabular-nums">
+              <span class="font-bold text-amber-300">{{ l.maximo|floatformat:2 }}%</span>
+              <div class="text-[10px] text-indigo-400">base {{ l.item.desconto.base|floatformat:2 }}
+                {% if l.item.desconto.faixa %}+ faixa {{ l.item.desconto.faixa|floatformat:2 }}{% endif %}
+                {% if l.item.desconto.escalonavel %}+ lote {{ l.item.desconto.escala|floatformat:2 }}{% else %}· sem escalonamento{% endif %}
+              </div>
+            </td>
+            <td class="p-3">
+              <input type="text" inputmode="decimal" name="desc_{{ l.item.veiculo.pk }}" value="{{ l.pedido }}"
+                     aria-label="Desconto para {{ l.item.veiculo.placa }}"
+                     class="w-full px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-600 rounded-lg focus:outline-none focus:border-indigo-300">
+            </td>
+            <td class="p-3 text-right tabular-nums font-bold text-emerald-300">R$ {{ l.preco_final|floatformat:2|intcomma }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="p-4 text-center text-indigo-300">Nenhum veículo selecionado.</td></tr>
+          {% endfor %}
+        </tbody>
+        {% if linhas %}
+        <tfoot class="bg-indigo-950 border-t border-indigo-700">
+          <tr>
+            <td class="p-3 font-semibold text-indigo-100" colspan="2">Totais do lote</td>
+            <td class="p-3 text-right tabular-nums font-semibold">R$ {{ totais.tabela|floatformat:2|intcomma }}</td>
+            <td class="p-3 text-right text-[11px] text-indigo-300">economia R$ {{ totais.economia|floatformat:2|intcomma }}</td>
+            <td></td>
+            <td class="p-3 text-right tabular-nums font-bold text-emerald-300">R$ {{ totais.final|floatformat:2|intcomma }}</td>
+          </tr>
+        </tfoot>
+        {% endif %}
+      </table>
+    </div>
+
+    <p class="text-[11px] text-indigo-300">
+      O desconto digitado não pode passar do máximo de cada veículo. Ao aumentar ou diminuir o número de veículos no lote, os máximos mudam.
+      O preço final é calculado sobre a chamada com desconto técnico.
+    </p>
+
+    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-indigo-800/80">
+      <button type="submit" class="px-4 py-1.5 text-xs font-semibold text-indigo-100 bg-indigo-950/80 border border-indigo-700 hover:bg-indigo-800 rounded-lg transition">Recalcular</button>
+      <button type="submit" formaction="{% url 'stok:proposta_nova' %}" class="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Criar proposta com este lote</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

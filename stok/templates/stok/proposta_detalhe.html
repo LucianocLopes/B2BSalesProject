@@ -1,0 +1,88 @@
+{% extends "stok/index.html" %}
+{% load humanize %}
+{% block title %}Proposta #{{ p.pk }}{% endblock %}
+
+{% block content_stok %}
+<div class="space-y-4">
+  <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-indigo-800">
+    <div class="space-y-1">
+      <h4 class="text-base font-bold text-white tracking-tight">Proposta #{{ p.pk }}</h4>
+      <p class="text-xs text-indigo-300">{{ p.criada_em|date:"d/m/Y H:i" }}{% if p.criada_por %} · por {{ p.criada_por.get_username }}{% endif %}</p>
+    </div>
+    <a href="{% url 'stok:propostas' %}" class="text-xs font-medium text-indigo-300 hover:text-white hover:underline">‹ Propostas</a>
+  </div>
+
+  <!-- Dados gerais -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+    <div class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-3.5">
+      <span class="block text-[10px] uppercase tracking-wider text-indigo-400">Cliente</span>
+      <strong class="block mt-1 text-sm text-white">{{ p.nome_cliente }}</strong>
+      {% if p.cliente_id %}<span class="text-[10px] text-indigo-400">cadastro vinculado</span>{% else %}<span class="text-[10px] text-indigo-400">sem vínculo com cadastro</span>{% endif %}
+    </div>
+    <div class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-3.5">
+      <span class="block text-[10px] uppercase tracking-wider text-indigo-400">Condições</span>
+      <strong class="block mt-1 text-sm text-white">{{ p.forma_pagamento|default:"—" }}</strong>
+      <span class="text-[10px] text-indigo-400">Válida até {{ p.validade|date:"d/m/Y"|default:"—" }}</span>
+    </div>
+    <div class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-3.5">
+      <span class="block text-[10px] uppercase tracking-wider text-indigo-400">Métrica da ocasião</span>
+      {% if p.metrica %}
+        <strong class="block mt-1 text-sm text-white">{{ p.metrica.data|date:"d/m/Y" }}</strong>
+        <span class="text-[10px] text-indigo-400">pátio até {{ p.metrica.limite_tp }} d: {{ p.metrica.desconto_tp_curto|floatformat:2 }}% · acima: {{ p.metrica.desconto_tp_longo|floatformat:2 }}%</span>
+      {% else %}
+        <strong class="block mt-1 text-sm text-amber-300">Sem métrica</strong>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Veículos -->
+  <section class="overflow-x-auto bg-indigo-950/60 border border-indigo-800/80 rounded-xl">
+    <table class="w-full text-xs text-left border-collapse">
+      <thead class="bg-indigo-950 text-indigo-300 text-[11px] uppercase">
+        <tr>
+          <th class="p-3">Veículo</th><th class="p-3 text-right">Pátio</th><th class="p-3 text-right">Chamada c/ DT</th>
+          <th class="p-3 text-right">Máximo</th><th class="p-3 text-right">Aplicado</th><th class="p-3 text-right">Preço final</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-indigo-800/60">
+        {% for i in itens %}
+        <tr>
+          <td class="p-3"><div class="font-semibold text-white">{{ i.descricao }}</div><div class="text-[11px] text-indigo-300">{{ i.placa }}</div></td>
+          <td class="p-3 text-right tabular-nums">{{ i.tempo_patio }} d</td>
+          <td class="p-3 text-right tabular-nums">R$ {{ i.valor_tabela|floatformat:2|intcomma }}</td>
+          <td class="p-3 text-right tabular-nums text-amber-300">{{ i.desconto_maximo|floatformat:2 }}%</td>
+          <td class="p-3 text-right tabular-nums">{{ i.desconto_aplicado|floatformat:2 }}%</td>
+          <td class="p-3 text-right tabular-nums font-bold text-emerald-300">R$ {{ i.preco_final|floatformat:2|intcomma }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot class="bg-indigo-950 border-t border-indigo-700">
+        <tr>
+          <td class="p-3 font-semibold text-indigo-100" colspan="2">Totais</td>
+          <td class="p-3 text-right tabular-nums font-semibold">R$ {{ p.total_tabela|floatformat:2|intcomma }}</td>
+          <td colspan="2" class="p-3 text-right text-[11px] text-indigo-300">economia do cliente R$ {{ p.economia_total|floatformat:2|intcomma }}</td>
+          <td class="p-3 text-right tabular-nums font-bold text-emerald-300">R$ {{ p.total_final|floatformat:2|intcomma }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  {% if p.observacoes %}
+  <section class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-4 text-xs text-indigo-100 whitespace-pre-line">{{ p.observacoes }}</section>
+  {% endif %}
+
+  <!-- Status -->
+  <form method="post" action="{% url 'stok:proposta_detalhe' p.pk %}" class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-indigo-800/80">
+    {% csrf_token %}
+    <div class="flex items-center gap-2 text-xs">
+      <label for="status" class="text-indigo-300">Status da proposta</label>
+      <select id="status" name="status" class="px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-600 rounded-lg focus:outline-none focus:border-indigo-300">
+        {% for codigo, nome in status_opcoes %}
+          <option value="{{ codigo }}" {% if p.status == codigo %}selected{% endif %}>{{ nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Atualizar status</button>
+  </form>
+</div>
+{% endblock %}

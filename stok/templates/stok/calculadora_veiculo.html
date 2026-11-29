@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Calcular Desconto · {{ v.placa }}{% endblock %}
+
+{% block content_main %}
+<div id="modal-form-wrapper" class="max-w-lg mx-auto">
+
+  <!-- Cabeçalho do Modal -->
+  <div class="flex items-center justify-between pb-3 mb-4 border-b border-indigo-800">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600/80 border border-indigo-400/40 flex items-center justify-center text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div>
+        <h4 class="text-base font-bold text-white tracking-tight">Calculadora de Desconto</h4>
+        <span class="text-[11px] text-indigo-300">Simulação individual de preço e margem</span>
+      </div>
+    </div>
+
+    <button type="button" onclick="if (window.fecharModal && !document.getElementById('app-modal').classList.contains('hidden')) { fecharModal(); } else { history.back(); }" class="text-indigo-400 hover:text-white transition" aria-label="Fechar">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Card com os Dados do Veículo -->
+  <div class="bg-indigo-950/70 border border-indigo-800/80 rounded-xl p-4 mb-4 space-y-3">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <span class="inline-block px-2 py-0.5 text-xs font-bold tracking-wider rounded bg-indigo-900 border border-indigo-700" style="color:#{{ v.laudo.cor_hex|default:'e0e7ff' }}">
+          {{ v.placa }}
+        </span>
+        <h5 class="text-sm font-bold text-white mt-1.5">{{ v.marca|default:"" }} {{ v.modelo }}</h5>
+        <p class="text-xs text-indigo-300">{{ v.cor }} · {{ v.km|intcomma }} km · {{ v.loja|default:"Estoque" }}</p>
+      </div>
+
+      <span class="px-2.5 py-1 text-[10px] font-semibold text-white rounded-md shadow-xs shrink-0" style="background:#{{ v.laudo.cor_hex|default:'312e81' }}">
+        {{ v.laudo.descricao|default:"Sem laudo" }}
+      </span>
+    </div>
+
+    <!-- Valores de Referência -->
+    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-indigo-800/70 text-xs">
+      <div>
+        <span class="block text-[12px] text-indigo-400">Tabela FIPE ({{ v.codigo_fipe|default:"—" }})</span>
+        <strong class="text-[15px] text-indigo-100 font-semibold tabular-nums">
+          {% if v.valor_fipe %}R$ {{ v.valor_fipe|floatformat:2|intcomma }}{% else %}—{% endif %}
+        </strong>
+      </div>
+      <div class="text-right">
+        <span class="block text-[12px] text-indigo-400">Preço de Venda Base</span>
+        <strong class="text-[25px] text-white font-bold tabular-nums">
+          R$ {{ v.valor_chamada_com_desconto|floatformat:2|intcomma }}
+        </strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulário de Cálculo -->
+  <form id="form-calc-veiculo" method="post" action="" class="space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="veiculo_id" value="{{ v.pk }}">
+
+    <!-- Campo de Percentual de Desconto -->
+    <div class="bg-indigo-950/50 border border-indigo-800/70 rounded-xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-4">
+        <label for="calc-desconto" class="text-xs font-semibold text-indigo-100">
+          Percentual de Desconto (%)
+        </label>
+        {% if limite_desconto %}
+          <span class="text-[11px] text-indigo-300">Limite permitido: <strong class="text-amber-300">{{ limite_desconto|floatformat:2 }}%</strong></span>
+        {% endif %}
+      </div>
+
+      <div class="relative">
+        <input
+          type="text"
+          id="calc-desconto"
+          name="desconto"
+          value="{{ desconto_atual|default:'0' }}"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0,00"
+          class="w-full px-4 py-2.5 pr-10 text-base font-bold text-right text-white bg-indigo-950 border border-indigo-600 rounded-lg focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50 tabular-nums transition">
+        <span class="absolute inset-y-0 right-3.5 flex items-center text-sm font-bold text-indigo-400 pointer-events-none">%</span>
+      </div>
+
+      <p id="calc-aviso" class="hidden text-[11px] text-rose-400 font-medium"></p>
+    </div>
+
+    <!-- Resumo do Resultado Calculado -->
+    <div class="bg-indigo-950/90 border border-indigo-700/80 rounded-xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between text-xs text-indigo-300">
+        <span>Valor do desconto:</span>
+        <span id="calc-valor-desconto" class="font-medium text-rose-300 tabular-nums">- R$ 0,00</span>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-indigo-800/80">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-200">Preço Final Calculado</span>
+        <strong id="calc-preco-final" class="text-lg font-extrabold text-emerald-400 tabular-nums">
+          R$ {{ v.valor_chamada_com_desconto|floatformat:2|intcomma }}
+        </strong>
+      </div>
+    </div>
+
+    <!-- Botões de Ação -->
+    <div class="flex items-center justify-end gap-3 pt-3 border-t border-indigo-800/80">
+      <button type="button" onclick="if (window.fecharModal && !document.getElementById('app-modal').classList.contains('hidden')) { fecharModal(); } else { history.back(); }"
+              class="px-3 py-1.5 text-xs font-medium text-indigo-300 hover:text-white hover:underline transition">
+        Cancelar
+      </button>
+      <button type="submit"
+              class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
+        Aplicar desconto
+      </button>
+    </div>
+  </form>
+
+  <!-- Script de Cálculo em Tempo Real dentro do Modal -->
+  <script>
+    (function () {
+      const precoBase = parseFloat("{{ v.valor_chamada_com_desconto|stringformat:'f' }}") || 0;
+      const limiteMax = parseFloat("{{ limite_desconto|default:'100'|stringformat:'f' }}") || 100;
+      const inputDesc = document.getElementById('calc-desconto');
+      const elDescValor = document.getElementById('calc-valor-desconto');
+      const elPrecoFinal = document.getElementById('calc-preco-final');
+      const elAviso = document.getElementById('calc-aviso');
+
+      const fmtBRL = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+      function recalcular() {
+        const raw = (inputDesc.value || '0').replace(/\./g, '').replace(',', '.');
+        let pct = parseFloat(raw);
+        if (isNaN(pct) || pct < 0) pct = 0;
+
+        if (pct > limiteMax) {
+          elAviso.textContent = `Atenção: o desconto máximo permitido para este veículo é ${limiteMax.toLocaleString('pt-BR', {minimumFractionDigits: 2})}%.`;
+          elAviso.classList.remove('hidden');
+          inputDesc.classList.add('border-rose-500');
+          inputDesc.classList.remove('border-indigo-600');
+        } else {
+          elAviso.classList.add('hidden');
+          inputDesc.classList.remove('border-rose-500');
+          inputDesc.classList.add('border-indigo-600');
+        }
+
+        const valorDesconto = precoBase * (pct / 100);
+        const precoFinal = Math.max(0, precoBase - valorDesconto);
+
+        elDescValor.textContent = '- ' + fmtBRL(valorDesconto);
+        elPrecoFinal.textContent = fmtBRL(precoFinal);
+      }
+
+      inputDesc.addEventListener('input', recalcular);
+      inputDesc.focus();
+      inputDesc.select();
+      recalcular();
+    })();
+  </script>
+
+</div>
+{% endblock %}

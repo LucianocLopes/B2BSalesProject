@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}Métrica do dia · {{ metrica.data|date:"d/m/Y" }}{% endblock %}
+
+{% block content_main %}
+{% comment %} Conteúdo do modal da métrica. O modal (stok/index.html) carrega este fragmento por AJAX. {% endcomment %}
+<div id="modal-form-wrapper" class="space-y-4" data-metrica-abas>
+
+  <!-- Cabeçalho -->
+  <div class="flex items-start justify-between gap-3 pb-3 border-b border-indigo-800">
+    <div>
+      <h4 class="text-base font-bold text-white tracking-tight">Métrica do dia — {{ metrica.data|date:"d/m/Y" }}</h4>
+      <p class="text-[11px] text-indigo-300">Limites de desconto e escalonamentos válidos para hoje.</p>
+    </div>
+    <button type="button"
+            onclick="if (window.fecharModal && !document.getElementById('app-modal').classList.contains('hidden')) { fecharModal(); } else { history.back(); }"
+            class="text-indigo-400 hover:text-white transition" aria-label="Fechar">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  {% if erros %}
+  <div role="alert" class="p-3 text-xs bg-rose-950/80 border border-rose-700 text-rose-100 rounded-lg space-y-1">
+    <p class="font-semibold">Não foi possível salvar. Corrija os itens abaixo:</p>
+    <ul class="list-disc pl-5 space-y-0.5">
+      {% for aba, mensagem in erros %}<li>{{ mensagem }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- Abas -->
+  <div role="tablist" aria-label="Seções da métrica" class="flex gap-1 p-1 bg-indigo-950/70 border border-indigo-800/80 rounded-xl overflow-x-auto">
+    <button type="button" role="tab" id="tab-regras" aria-controls="painel-regras" aria-selected="true" data-aba="regras"
+            class="aba-btn flex-1 min-w-max px-3 py-2 text-xs font-semibold rounded-lg transition">Regras gerais</button>
+    <button type="button" role="tab" id="tab-escalas" aria-controls="painel-escalas" aria-selected="false" data-aba="escalas"
+            class="aba-btn flex-1 min-w-max px-3 py-2 text-xs font-semibold rounded-lg transition">Escalonamento</button>
+    <button type="button" role="tab" id="tab-faixas" aria-controls="painel-faixas" aria-selected="false" data-aba="faixas"
+            class="aba-btn flex-1 min-w-max px-3 py-2 text-xs font-semibold rounded-lg transition">Faixas de pátio</button>
+    <button type="button" role="tab" id="tab-previa" aria-controls="painel-previa" aria-selected="false" data-aba="previa"
+            class="aba-btn flex-1 min-w-max px-3 py-2 text-xs font-semibold rounded-lg transition">Prévia</button>
+  </div>
+
+  <form method="post" action="{% url 'stok:metrica_nova' %}" class="space-y-4">
+    {% csrf_token %}
+
+    <!-- ABA 1: REGRAS GERAIS -->
+    <section id="painel-regras" role="tabpanel" aria-labelledby="tab-regras" data-painel="regras"
+             class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-4 space-y-4">
+      <div class="space-y-1">
+        <h5 class="text-xs font-semibold text-indigo-100">Regras gerais de desconto</h5>
+        <p class="text-[11px] text-indigo-300 leading-relaxed">
+          O tempo de pátio (TP) define qual desconto vale. Até o limite de dias, o veículo recebe o <em>desconto para TP até o limite</em>;
+          acima dele, o <em>desconto para TP acima do limite</em>. Os percentuais aceitam vírgula ou ponto (ex.: 3,5 ou 3.5).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div>
+          <label for="{{ form.limite_tp.id_for_label }}" class="block text-[11px] font-medium text-indigo-200 mb-1">{{ form.limite_tp.label }}</label>
+          <input type="number" min="0" name="{{ form.limite_tp.html_name }}" id="{{ form.limite_tp.id_for_label }}" value="{{ form.limite_tp.value|default:'' }}"
+                 class="campo-metrica w-full px-3 py-2 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg">
+          <p class="mt-1 text-[10px] text-indigo-400">Dias de pátio. Ex.: 30.</p>
+          {% if form.limite_tp.errors %}<span class="text-[11px] text-rose-400">{{ form.limite_tp.errors|join:", " }}</span>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.desconto_tp_curto.id_for_label }}" class="block text-[11px] font-medium text-indigo-200 mb-1">{{ form.desconto_tp_curto.label }}</label>
+          <input type="text" inputmode="decimal" name="{{ form.desconto_tp_curto.html_name }}" id="{{ form.desconto_tp_curto.id_for_label }}" value="{{ form.desconto_tp_curto.value|default:'' }}"
+                 class="campo-metrica w-full px-3 py-2 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg">
+          <p class="mt-1 text-[10px] text-indigo-400">Máximo que o vendedor pode descontar.</p>
+          {% if form.desconto_tp_curto.errors %}<span class="text-[11px] text-rose-400">{{ form.desconto_tp_curto.errors|join:", " }}</span>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.desconto_tp_longo.id_for_label }}" class="block text-[11px] font-medium text-indigo-200 mb-1">{{ form.desconto_tp_longo.label }}</label>
+          <input type="text" inputmode="decimal" name="{{ form.desconto_tp_longo.html_name }}" id="{{ form.desconto_tp_longo.id_for_label }}" value="{{ form.desconto_tp_longo.value|default:'' }}"
+                 class="campo-metrica w-full px-3 py-2 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg">
+          <p class="mt-1 text-[10px] text-indigo-400">Máximo para veículos com pátio longo.</p>
+          {% if form.desconto_tp_longo.errors %}<span class="text-[11px] text-rose-400">{{ form.desconto_tp_longo.errors|join:", " }}</span>{% endif %}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+        <label class="inline-flex items-start gap-2 text-xs text-indigo-200 cursor-pointer">
+          <input type="checkbox" name="{{ form.escalonado_para_todos.html_name }}" id="{{ form.escalonado_para_todos.id_for_label }}"
+                 {% if form.escalonado_para_todos.value %}checked{% endif %}
+                 class="mt-0.5 rounded bg-indigo-950 border-indigo-600 text-indigo-500 focus:ring-indigo-400">
+          <span>{{ form.escalonado_para_todos.label }}
+            <span class="block text-[10px] text-indigo-400 mt-0.5">Sem marcar, só veículos com pátio acima do limite recebem o escalonamento do lote.</span>
+          </span>
+        </label>
+
+        <div>
+          <label for="{{ form.observacao.id_for_label }}" class="block text-[11px] font-medium text-indigo-200 mb-1">{{ form.observacao.label }}</label>
+          <input type="text" name="{{ form.observacao.html_name }}" id="{{ form.observacao.id_for_label }}" value="{{ form.observacao.value|default:'' }}"
+                 placeholder="Ex.: campanha de fim de mês"
+                 class="campo-metrica w-full px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-950 border border-indigo-700 rounded-lg">
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: ESCALONAMENTO POR QUANTIDADE -->
+    <section id="painel-escalas" role="tabpanel" aria-labelledby="tab-escalas" data-painel="escalas" hidden
+             class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-4 space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <h5 class="text-xs font-semibold text-indigo-100">Escalonamento por quantidade no lote</h5>
+          <p class="text-[11px] text-indigo-300 leading-relaxed">
+            Quando o lote tem pelo menos N veículos, o desconto de cada um aumenta pelo acréscimo da escala.
+            Vale a maior escala atingida. Exemplo: 2 veículos +1% e 3 ou mais +2%. Um veículo sozinho não escalona.
+          </p>
+        </div>
+        <button type="button" data-add-formset="esc"
+                class="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-indigo-200 bg-indigo-800/80 hover:bg-indigo-700 rounded-lg transition">+ Escala</button>
+      </div>
+
+      {{ escalas.management_form }}
+      {% if escalas.non_form_errors %}<p class="text-[11px] text-rose-400">{{ escalas.non_form_errors|join:" " }}</p>{% endif %}
+
+      <div class="overflow-x-auto border border-indigo-800/70 rounded-lg">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-indigo-950 text-indigo-300 text-[11px] uppercase">
+            <tr><th class="p-2.5">A partir de (veículos)</th><th class="p-2.5">Acréscimo (%)</th><th class="p-2.5 w-20 text-center">Remover</th></tr>
+          </thead>
+          <tbody id="tbody-esc" class="divide-y divide-indigo-800/60">
+            {% for f in escalas %}
+            <tr class="formset-row">
+              {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+              <td class="p-2">
+                <input type="number" min="1" name="{{ f.qtd_minima.html_name }}" value="{{ f.qtd_minima.value|default:'' }}"
+                       class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg">
+                {% if f.qtd_minima.errors %}<span class="block text-[10px] text-rose-400 mt-0.5">{{ f.qtd_minima.errors|join:", " }}</span>{% endif %}
+              </td>
+              <td class="p-2">
+                <input type="text" inputmode="decimal" name="{{ f.acrescimo.html_name }}" value="{{ f.acrescimo.value|default:'' }}"
+                       class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg">
+                {% if f.acrescimo.errors %}<span class="block text-[10px] text-rose-400 mt-0.5">{{ f.acrescimo.errors|join:", " }}</span>{% endif %}
+              </td>
+              <td class="p-2 text-center">
+                {% if f.DELETE %}<input type="checkbox" name="{{ f.DELETE.html_name }}" class="rounded bg-indigo-950 border-indigo-600 text-rose-500">{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <template id="empty-esc">
+        <tr class="formset-row">
+          {% for hidden in escalas.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+          <td class="p-2"><input type="number" min="1" name="{{ escalas.empty_form.qtd_minima.html_name }}" class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+          <td class="p-2"><input type="text" inputmode="decimal" name="{{ escalas.empty_form.acrescimo.html_name }}" value="0" class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+          <td class="p-2 text-center"><input type="checkbox" name="{{ escalas.empty_form.DELETE.html_name }}" class="rounded bg-indigo-950 border-indigo-600 text-rose-500"></td>
+        </tr>
+      </template>
+    </section>
+
+    <!-- ABA 3: FAIXAS DE TEMPO DE PÁTIO -->
+    <section id="painel-faixas" role="tabpanel" aria-labelledby="tab-faixas" data-painel="faixas" hidden
+             class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-4 space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <h5 class="text-xs font-semibold text-indigo-100">Faixas de tempo de pátio</h5>
+          <p class="text-[11px] text-indigo-300 leading-relaxed">
+            Acréscimo para um período específico de pátio, por exemplo de 45 a 60 dias, +1%. Deixe <em>TP até</em> vazio para não ter limite.
+            <strong>Participa do escalonamento</strong> decide se a faixa também recebe o escalonamento por quantidade;
+            desmarcada, ela só soma o acréscimo fixo.
+          </p>
+        </div>
+        <button type="button" data-add-formset="fx"
+                class="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-indigo-200 bg-indigo-800/80 hover:bg-indigo-700 rounded-lg transition">+ Faixa</button>
+      </div>
+
+      {{ faixas.management_form }}
+      {% if faixas.non_form_errors %}<p class="text-[11px] text-rose-400">{{ faixas.non_form_errors|join:" " }}</p>{% endif %}
+
+      <div class="overflow-x-auto border border-indigo-800/70 rounded-lg">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-indigo-950 text-indigo-300 text-[11px] uppercase">
+            <tr>
+              <th class="p-2.5">Descrição</th><th class="p-2.5 w-24">De (dias)</th><th class="p-2.5 w-24">Até (dias)</th>
+              <th class="p-2.5 w-24">Acréscimo (%)</th><th class="p-2.5 text-center">Participa do escalonamento</th><th class="p-2.5 w-16 text-center">Remover</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-fx" class="divide-y divide-indigo-800/60">
+            {% for f in faixas %}
+            <tr class="formset-row">
+              {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+              <td class="p-2"><input type="text" name="{{ f.descricao.html_name }}" value="{{ f.descricao.value|default:'' }}" placeholder="Ex.: 45 a 60 dias"
+                     class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white placeholder-indigo-500 bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+              <td class="p-2"><input type="number" min="0" name="{{ f.tp_min.html_name }}" value="{{ f.tp_min.value|default:'' }}"
+                     class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+              <td class="p-2"><input type="number" min="0" name="{{ f.tp_max.html_name }}" value="{{ f.tp_max.value|default:'' }}" placeholder="sem limite"
+                     class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white placeholder-indigo-500 bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+              <td class="p-2"><input type="text" inputmode="decimal" name="{{ f.acrescimo.html_name }}" value="{{ f.acrescimo.value|default:'' }}"
+                     class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+              <td class="p-2 text-center"><input type="checkbox" name="{{ f.entra_no_escalonamento.html_name }}" {% if f.entra_no_escalonamento.value %}checked{% endif %}
+                     class="rounded bg-indigo-950 border-indigo-600 text-indigo-500"></td>
+              <td class="p-2 text-center">{% if f.DELETE %}<input type="checkbox" name="{{ f.DELETE.html_name }}" class="rounded bg-indigo-950 border-indigo-600 text-rose-500">{% endif %}</td>
+            </tr>
+            {% if f.errors %}<tr><td colspan="6" class="px-2.5 py-1 text-[10px] text-rose-400 bg-rose-950/40">{{ f.errors }}</td></tr>{% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <template id="empty-fx">
+        <tr class="formset-row">
+          {% for hidden in faixas.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+          <td class="p-2"><input type="text" name="{{ faixas.empty_form.descricao.html_name }}" placeholder="Ex.: acima de 90 dias" class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white placeholder-indigo-500 bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+          <td class="p-2"><input type="number" min="0" name="{{ faixas.empty_form.tp_min.html_name }}" value="0" class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+          <td class="p-2"><input type="number" min="0" name="{{ faixas.empty_form.tp_max.html_name }}" placeholder="sem limite" class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white placeholder-indigo-500 bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+          <td class="p-2"><input type="text" inputmode="decimal" name="{{ faixas.empty_form.acrescimo.html_name }}" value="0" class="campo-metrica w-full px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-700 rounded-lg"></td>
+          <td class="p-2 text-center"><input type="checkbox" name="{{ faixas.empty_form.entra_no_escalonamento.html_name }}" checked class="rounded bg-indigo-950 border-indigo-600 text-indigo-500"></td>
+          <td class="p-2 text-center"><input type="checkbox" name="{{ faixas.empty_form.DELETE.html_name }}" class="rounded bg-indigo-950 border-indigo-600 text-rose-500"></td>
+        </tr>
+      </template>
+    </section>
+
+    <!-- ABA 4: PRÉVIA -->
+    <section id="painel-previa" role="tabpanel" aria-labelledby="tab-previa" data-painel="previa" hidden
+             class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-4 space-y-3">
+      <div class="space-y-1">
+        <h5 class="text-xs font-semibold text-indigo-100">Prévia com a métrica salva</h5>
+        <p class="text-[11px] text-indigo-300 leading-relaxed">
+          Desconto máximo que as regras <strong>salvas</strong> dão a um veículo, conforme o pátio (linhas) e o tamanho do lote (colunas).
+          Use para conferir antes de sair da tela. Se a prévia não mudar após salvar, verifique se a aba de Regras gerais foi preenchida.
+        </p>
+      </div>
+      {% if previa %}
+      <div class="overflow-x-auto border border-indigo-800/70 rounded-lg">
+        <table class="w-full text-xs text-center border-collapse">
+          <thead class="bg-indigo-950 text-indigo-300 text-[11px] uppercase">
+            <tr><th class="p-2.5 text-left">TP (dias)</th>{% for q in previa_qtd %}<th class="p-2.5">{{ q }} veíc.</th>{% endfor %}</tr>
+          </thead>
+          <tbody class="divide-y divide-indigo-800/60">
+            {% for linha in previa %}
+            <tr>
+              <td class="p-2.5 text-left font-semibold text-indigo-100">{{ linha.tp }}</td>
+              {% for valor in linha.valores %}<td class="p-2.5 tabular-nums">{{ valor|floatformat:2 }}%</td>{% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-[11px] text-indigo-300">Salve a métrica para ver a prévia.</p>
+      {% endif %}
+    </section>
+
+    <!-- Rodapé -->
+    <div class="flex items-center justify-end gap-3 pt-3 border-t border-indigo-800/80">
+      <button type="button"
+              onclick="if (window.fecharModal && !document.getElementById('app-modal').classList.contains('hidden')) { fecharModal(); } else { history.back(); }"
+              class="px-3 py-1.5 text-xs font-medium text-indigo-300 hover:text-white hover:underline transition">Cancelar</button>
+      <button type="submit"
+              class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">Salvar métrica</button>
+    </div>
+  </form>
+
+  <style>
+    .campo-metrica:focus { outline: none; border-color: rgb(129 140 248); }
+    .aba-btn { color: rgb(199 210 254); }
+    .aba-btn:hover { background: rgb(55 48 163 / .5); color: white; }
+    .aba-btn[aria-selected="true"] { background: rgb(79 70 229); color: white; box-shadow: 0 1px 2px rgb(0 0 0 / .25); }
+    .aba-btn:focus-visible { outline: 2px solid rgb(165 180 252); outline-offset: 2px; }
+  </style>
+
+  <script>
+    (function () {
+      const raiz = document.querySelector('[data-metrica-abas]');
+      if (!raiz) return;
+      const abas = raiz.querySelectorAll('[role="tab"]');
+      function mostrar(nome) {
+        abas.forEach(b => b.setAttribute('aria-selected', b.dataset.aba === nome ? 'true' : 'false'));
+        raiz.querySelectorAll('[data-painel]').forEach(p => { p.hidden = p.dataset.painel !== nome; });
+      }
+      abas.forEach(b => b.addEventListener('click', () => mostrar(b.dataset.aba)));
+      // Se houver erro, abre a primeira aba que o contém, para o usuário ver o problema.
+      let inicial = 'regras';
+      const primeiroErro = raiz.querySelector('[role="alert"] li');
+      if (primeiroErro) {
+        const texto = primeiroErro.textContent;
+        if (texto.startsWith('Escala') || texto.includes('foi informada mais de uma vez')) inicial = 'escalas';
+        else if (texto.startsWith('Faixa') || texto.includes('TP final')) inicial = 'faixas';
+      }
+      // Adicionar linhas nos formsets.
+      raiz.querySelectorAll('[data-add-formset]').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const prefixo = this.dataset.addFormset;
+          const total = document.getElementById(`id_${prefixo}-TOTAL_FORMS`);
+          const tbody = document.getElementById(`tbody-${prefixo}`);
+          const modelo = document.getElementById(`empty-${prefixo}`);
+          if (!total || !tbody || !modelo) return;
+          const indice = parseInt(total.value, 10);
+          tbody.insertAdjacentHTML('beforeend', modelo.innerHTML.replace(/__prefix__/g, indice));
+          total.value = indice + 1;
+        });
+      });
+      mostrar(inicial);
+    })();
+  </script>
+</div>
+{% endblock %}

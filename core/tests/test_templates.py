@@ -26,8 +26,8 @@ class BaseTemplateTests(SimpleTestCase):
 
     def test_links_de_pwa_usam_static(self):
         html = render_to_string("base.html")
-        self.assertIn(static("b2bsales/manifest.webmanifest"), html)
-        self.assertIn(static("b2bsales/icons/apple-touch-icon.png"), html)
+        self.assertIn(static("manifest.webmanifest"), html)
+        self.assertIn(static("img/icons/apple-touch-icon.png"), html)
 
     def test_block_content_main_existe(self):
         template = engines["django"].from_string(
