@@ -164,20 +164,17 @@ def veiculo_detalhe(request, pk):
 
 
 def veiculo_calcular(request, pk):
+    """Calculadora individual: o limite é o desconto máximo da métrica vigente para este veículo (1 unidade)."""
     v = get_object_or_404(Veiculo, pk=pk)
-    # metrica = Metrica.vigente()
-    # regras = Regras.de(metrica)
-    # limite = calcular_desconto(v.tempo_patio, 1, regras).total
+    metrica = Metrica.vigente()
+    limite = calcular_desconto(v.tempo_patio, 1, Regras.de(metrica)).total
 
     if request.method == "POST":
-        # Aqui você processa/salva o desconto enviado em request.POST.get("desconto")
+        # O cálculo é feito no navegador e nada é gravado aqui; o POST só confirma a ação.
         messages.success(request, f"Desconto aplicado ao veículo {v.placa}.")
         return redirect("stok:estoque")
 
-    return render(request, "stok/calculadora_veiculo.html", {
-        "v": v,
-        # "limite_desconto": limite,
-    })
+    return render(request, "stok/calculadora_veiculo.html", {"v": v, "limite_desconto": limite})
 
 PREVIA_TP = (10, 30, 31, 45, 60, 90)
 PREVIA_QTD = (1, 2, 3, 5)

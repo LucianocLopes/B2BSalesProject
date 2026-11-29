@@ -1,0 +1,31 @@
+/*
+ * Estilos comuns do B2B Sales. Complementam o Tailwind; não substituem as classes utilitárias.
+ */
+
+/* Abas (ex.: modal da métrica) */
+.aba-btn { color: rgb(199 210 254); }
+.aba-btn:hover { background: rgb(55 48 163 / 0.5); color: #fff; }
+.aba-btn[aria-selected="true"] {
+  background: rgb(79 70 229);
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+.aba-btn:focus-visible { outline: 2px solid rgb(165 180 252); outline-offset: 2px; }
+
+/* Campos dos formulários de métrica */
+.campo-metrica:focus { outline: none; border-color: rgb(129 140 248); }
+
+/* Mensagens rápidas (toasts) */
+.aviso-item { animation: aviso-entrar 0.2s ease-out; }
+@keyframes aviso-entrar {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Overlay de processamento: escurece a tela e bloqueia cliques enquanto a ação roda */
+#overlay-processando { cursor: progress; }
+#overlay-processando .girar { animation: girar 0.9s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #overlay-processando .girar { animation-duration: 2.4s; }
+}

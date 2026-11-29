@@ -3,7 +3,9 @@
 {% block title %}Calcular Desconto · {{ v.placa }}{% endblock %}
 
 {% block content_main %}
-<div id="modal-form-wrapper" class="max-w-lg mx-auto">
+<div id="modal-form-wrapper" class="max-w-lg mx-auto" data-componente="calculadora"
+     data-preco-base="{{ v.valor_chamada_com_desconto|stringformat:'.2f' }}"
+     data-limite-max="{{ limite_desconto|default:'100'|stringformat:'.2f' }}">
 
   <!-- Cabeçalho do Modal -->
   <div class="flex items-center justify-between pb-3 mb-4 border-b border-indigo-800">
@@ -19,7 +21,7 @@
       </div>
     </div>
 
-    <button type="button" onclick="if (window.fecharModal && !document.getElementById('app-modal').classList.contains('hidden')) { fecharModal(); } else { history.back(); }" class="text-indigo-400 hover:text-white transition" aria-label="Fechar">
+    <button type="button" data-fechar-modal class="text-indigo-400 hover:text-white transition" aria-label="Fechar">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
       </svg>
@@ -108,7 +110,7 @@
 
     <!-- Botões de Ação -->
     <div class="flex items-center justify-end gap-3 pt-3 border-t border-indigo-800/80">
-      <button type="button" onclick="if (window.fecharModal && !document.getElementById('app-modal').classList.contains('hidden')) { fecharModal(); } else { history.back(); }"
+      <button type="button" data-fechar-modal
               class="px-3 py-1.5 text-xs font-medium text-indigo-300 hover:text-white hover:underline transition">
         Cancelar
       </button>
@@ -120,46 +122,6 @@
   </form>
 
   <!-- Script de Cálculo em Tempo Real dentro do Modal -->
-  <script>
-    (function () {
-      const precoBase = parseFloat("{{ v.valor_chamada_com_desconto|stringformat:'f' }}") || 0;
-      const limiteMax = parseFloat("{{ limite_desconto|default:'100'|stringformat:'f' }}") || 100;
-      const inputDesc = document.getElementById('calc-desconto');
-      const elDescValor = document.getElementById('calc-valor-desconto');
-      const elPrecoFinal = document.getElementById('calc-preco-final');
-      const elAviso = document.getElementById('calc-aviso');
-
-      const fmtBRL = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-      function recalcular() {
-        const raw = (inputDesc.value || '0').replace(/\./g, '').replace(',', '.');
-        let pct = parseFloat(raw);
-        if (isNaN(pct) || pct < 0) pct = 0;
-
-        if (pct > limiteMax) {
-          elAviso.textContent = `Atenção: o desconto máximo permitido para este veículo é ${limiteMax.toLocaleString('pt-BR', {minimumFractionDigits: 2})}%.`;
-          elAviso.classList.remove('hidden');
-          inputDesc.classList.add('border-rose-500');
-          inputDesc.classList.remove('border-indigo-600');
-        } else {
-          elAviso.classList.add('hidden');
-          inputDesc.classList.remove('border-rose-500');
-          inputDesc.classList.add('border-indigo-600');
-        }
-
-        const valorDesconto = precoBase * (pct / 100);
-        const precoFinal = Math.max(0, precoBase - valorDesconto);
-
-        elDescValor.textContent = '- ' + fmtBRL(valorDesconto);
-        elPrecoFinal.textContent = fmtBRL(precoFinal);
-      }
-
-      inputDesc.addEventListener('input', recalcular);
-      inputDesc.focus();
-      inputDesc.select();
-      recalcular();
-    })();
-  </script>
 
 </div>
 {% endblock %}

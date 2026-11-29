@@ -1,26 +1,38 @@
 {% load static %}<!doctype html>
-<html lang="pt-br" class="{% if preferencias.tema == 'escuro' %}dark{% endif %}">
+<html lang="pt-br" data-tema="{{ preferencias.tema|default:'sistema' }}" class="{% if preferencias.tema == 'escuro' %}dark{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>B2B Sales</title>
+  <title>{% block title %}B2B Sales{% endblock %}</title>
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="B2B Sales">
   <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
   <link rel="apple-touch-icon" href="{% static 'img/icons/apple-touch-icon.png' %}">
-  <script>
-    // Tema aplicado antes da pintura da página, para não piscar.
-    (function () {
-      var tema = "{{ preferencias.tema|default:'sistema' }}";
-      var escuro = tema === "escuro" || (tema === "sistema" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      document.documentElement.classList.toggle("dark", escuro);
-    })();
-  </script>
+  <script src="{% static 'js/tema.js' %}"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
   {% block content_main %}
   {% endblock %}
+
+  <!-- Overlay de processamento: escurece a tela e bloqueia cliques enquanto uma ação roda -->
+  <div id="overlay-processando" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm"
+       role="status" aria-live="assertive" aria-hidden="true">
+    <div class="flex flex-col items-center gap-4 rounded-2xl border border-indigo-700 bg-indigo-900 px-10 py-8 shadow-2xl text-indigo-100">
+      <svg class="girar h-12 w-12 text-indigo-400" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+        <path d="M22 12a10 10 0 00-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+      </svg>
+      <p id="overlay-texto" class="text-sm font-semibold">Processando…</p>
+    </div>
+  </div>
+
+  <div id="avisos" class="pointer-events-none fixed right-4 top-4 z-[110] flex flex-col gap-2"></div>
+
+  <script src="{% static 'js/app.js' %}" defer></script>
+  <script src="{% static 'js/componentes/abas.js' %}" defer></script>
+  <script src="{% static 'js/componentes/calculadora.js' %}" defer></script>
 </body>
 </html>

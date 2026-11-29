@@ -11,7 +11,7 @@
     </div>
     <form method="get" class="flex items-center gap-2">
       <label for="filtro-status" class="text-xs text-indigo-300">Status</label>
-      <select id="filtro-status" name="status" onchange="this.form.submit()"
+      <select id="filtro-status" name="status" data-submit-on-change
               class="px-2.5 py-1.5 text-xs text-white bg-indigo-950 border border-indigo-600 rounded-lg focus:outline-none focus:border-indigo-300">
         <option value="">Todos</option>
         {% for codigo, nome in status_opcoes %}

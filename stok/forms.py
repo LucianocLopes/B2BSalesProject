@@ -74,7 +74,7 @@ class BaseEscalaFormSet(BaseInlineFormSet):
     """Impede duas escalas com a mesma quantidade, com mensagem clara (antes aparecia como erro de unicidade)."""
 
     def clean(self):
-        super().clean()
+        # Checa a duplicidade ANTES da validação padrão do Django, que levantaria outra mensagem.
         vistas = set()
         for form in self.forms:
             if not hasattr(form, "cleaned_data") or (self.can_delete and self._should_delete_form(form)):
@@ -85,6 +85,7 @@ class BaseEscalaFormSet(BaseInlineFormSet):
             if qtd in vistas:
                 raise ValidationError(f"A escala para {qtd} veículo(s) foi informada mais de uma vez.")
             vistas.add(qtd)
+        super().clean()
 
 
 EscalaFormSet = forms.inlineformset_factory(Metrica, EscalaQuantidade, form=EscalaForm, formset=BaseEscalaFormSet,

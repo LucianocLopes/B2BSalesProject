@@ -7,7 +7,7 @@
   <!-- Cabeçalho do Modal -->
   <div class="flex items-center justify-between pb-3 mb-4 border-b border-indigo-800">
     <h4 class="text-base font-bold text-white tracking-tight">{{ titulo|default:"Importar Planilha" }}</h4>
-    <button type="button" onclick="if (window.fecharModal && !document.getElementById('app-modal').classList.contains('hidden')) { fecharModal(); } else { history.back(); }" class="text-indigo-400 hover:text-white transition" aria-label="Fechar">
+    <button type="button" data-fechar-modal class="text-indigo-400 hover:text-white transition" aria-label="Fechar">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
       </svg>
@@ -43,7 +43,7 @@
 
     <!-- Botões de Ação -->
     <div class="flex items-center justify-end gap-3 pt-4 border-t border-indigo-800/80">
-      <button type="button" onclick="if (window.fecharModal && !document.getElementById('app-modal').classList.contains('hidden')) { fecharModal(); } else { history.back(); }"
+      <button type="button" data-fechar-modal
               class="px-3 py-1.5 text-xs font-medium text-indigo-300 hover:text-white hover:underline transition">
         Cancelar
       </button>
