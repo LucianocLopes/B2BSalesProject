@@ -8,6 +8,7 @@ Todo CSS e JavaScript fica em `static/` (nenhum código embutido nos templates).
 | `static/js/app.js` | Núcleo: overlay de processamento, requisições AJAX, modal, avisos, menu lateral e delegação de eventos. |
 | `static/js/componentes/abas.js` | Abas (modal da métrica). Ativado por `data-componente="abas"`. |
 | `static/js/componentes/calculadora.js` | Calculadora de desconto. Ativado por `data-componente="calculadora"`. |
+| `static/js/componentes/selecao-lote.js` | Seleção de veículos entre páginas e filtros (sessionStorage); envia todos os selecionados ao montar lote ou proposta. |
 | `static/css/app.css` | Estilos comuns (abas, campos da métrica, avisos, overlay). |
 
 ## Como funciona

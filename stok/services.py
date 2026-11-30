@@ -251,12 +251,13 @@ def atualizar_nota(veiculo):
     avaliacoes = [AvaliacaoPonto(a.estado, a.gasto_previsto, _peso(a)) for a in veiculo.avaliacoes.select_related("item")]
     nota, gasto, texto = calcular_nota(avaliacoes, referencia_avaliacao(veiculo))
     fonte, justificativa = "regras", texto
-    if settings.ANTHROPIC_API_KEY and avaliacoes:
+    chave_ia = getattr(settings, "ANTHROPIC_API_KEY", "")  # sem chave configurada, usa as regras
+    if chave_ia and avaliacoes:
         try:
             import anthropic
-            client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+            client = anthropic.Anthropic(api_key=chave_ia)
             msg = client.messages.create(
-                model=settings.ANTHROPIC_MODEL, max_tokens=500,
+                model=getattr(settings, "ANTHROPIC_MODEL", "claude-sonnet-5-5"), max_tokens=500,
                 system=("Você avalia veículos usados para revenda. Dê uma nota de 0 a 10 (10 = bom estado e pouco gasto "
                         "previsto). Responda somente em JSON: {\"nota\": número, \"justificativa\": \"texto curto\"}."),
                 messages=[{"role": "user", "content": _resumo_avaliacao(veiculo)}])

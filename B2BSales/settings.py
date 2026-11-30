@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     #MY APPS
     'core',
     'stok',
+    'crm',
 ]
 
 MIDDLEWARE = [

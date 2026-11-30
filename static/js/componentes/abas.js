@@ -25,6 +25,11 @@
       b.addEventListener("click", function () { mostrar(b.getAttribute("data-aba")); });
     });
 
+    // Botões dentro de um painel que levam a outra aba (ex.: "Alterar / incluir métrica").
+    raiz.querySelectorAll("[data-aba-ir]").forEach(function (b) {
+      b.addEventListener("click", function () { mostrar(b.getAttribute("data-aba-ir")); });
+    });
+
     mostrar(raiz.getAttribute("data-aba-inicial") || (abas[0] && abas[0].getAttribute("data-aba")));
   };
 })();

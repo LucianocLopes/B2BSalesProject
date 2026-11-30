@@ -13,13 +13,15 @@ from django.db.models import Case, DecimalField, ExpressionWrapper, F, FloatFiel
 from django.db.models.functions import Cast
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
-from .forms import ImportForm, MetricaForm, EscalaFormSet, FaixaFormSet, PropostaForm
+from .forms import (ImportForm, MetricaForm, EscalaFormSet, FaixaFormSet, PropostaForm,
+                    AvaliacaoFormSet, MidiaForm)
 from . import lotes
-from .models import Proposta
+from .models import AvaliacaoItem, ItemAvaliacao, MidiaVeiculo, Proposta
 from .models import (Categoria, Loja, Marca, Metrica, StatusLaudo, Veiculo, Empresa)
 from .precificacao import Regras, calcular_desconto, preco_unitario, precificar_lote, resumo_lote
 from .relatorios import gerar_pdf_estoque, linha_pdf
 from .forms import VeiculoObsForm
+from . import laudo_pdf
 
 
 def _form(request, form, titulo, voltar, fotos=False, geo=False):
@@ -63,16 +65,18 @@ def _filtrar_estoque(params):
     q = params.get("q", "").strip()  # busca geral (placa, modelo ou marca), mantida para compatibilidade
     if q:
         qs = qs.filter(Q(placa__icontains=q) | Q(modelo__icontains=q) | Q(marca__nome__icontains=q))
-    for nome in ("empresa", "categoria", "marca", "loja"):
+    # Marcas e lojas aceitam uma ou várias escolhas (parâmetros repetidos: marca=1&marca=2).
+    for nome in ("marca", "loja"):
+        ids = [int(v) for v in params.getlist(nome) if str(v).isdigit()]
+        if ids:
+            qs = qs.filter(**{f"{nome}_id__in": ids})
+    for nome in ("empresa", "categoria"):
         valor = params.get(nome, "")
         if valor.isdigit():
             qs = qs.filter(**{f"{nome}_id": int(valor)})
     modelo = params.get("modelo", "").strip()
     if modelo:
         qs = qs.filter(modelo__icontains=modelo)
-    cor = params.get("cor", "").strip()
-    if cor:
-        qs = qs.filter(cor__icontains=cor)
     for chave_min, chave_max, campo in (("km_min", "km_max", "km"),):
         minimo, maximo = _decimal_filtro(params.get(chave_min)), _decimal_filtro(params.get(chave_max))
         if minimo is not None:
@@ -92,14 +96,14 @@ def _filtrar_estoque(params):
 
 
 def _filtros_legiveis(params):
-    rotulos = {"placa": "Placa", "q": "Busca", "modelo": "Modelo", "cor": "Cor", "km_min": "KM mín.", "km_max": "KM máx.",
+    rotulos = {"placa": "Placa", "q": "Busca", "modelo": "Modelo", "km_min": "KM mín.", "km_max": "KM máx.",
                "preco_max": "Preço máx.", "margem_valor_min": "Margem mín. (R$)", "margem_min": "Margem mín. (%)"}
     saida = [f"{r}: {params[c]}" for c, r in rotulos.items() if params.get(c)]
-    for nome, rotulo, cls in SELECTS:
-        if params.get(nome, "").isdigit():
-            obj = cls.objects.filter(pk=int(params[nome])).first()
-            if obj:
-                saida.append(f"{rotulo}: {obj.nome}")
+    for chave, rotulo, cls in (("marca", "Marcas", Marca), ("loja", "Lojas", Loja)):
+        ids = [int(v) for v in params.getlist(chave) if str(v).isdigit()]
+        nomes = list(cls.objects.filter(pk__in=ids).values_list("nome", flat=True))
+        if nomes:
+            saida.append(f"{rotulo}: {', '.join(nomes)}")
     return saida
 
 
@@ -126,6 +130,7 @@ def estoque_lista(request):
         "page": page, "q": request.GET.get("q", ""),
         "status_laudos": StatusLaudo.objects.all(), "por_pagina": por_pagina, "tamanhos": TAMANHOS_PAGINA,
         "base_qs": base.urlencode(), "filtros": request.GET, "marcas": Marca.objects.all(), "lojas": Loja.objects.all(),
+        "marcas_marcadas": request.GET.getlist("marca"), "lojas_marcadas": request.GET.getlist("loja"),
         "selects": [(n, rotulo, c.objects.all(), request.GET.get(n, "")) for n, rotulo, c in SELECTS]})
 
 
@@ -158,9 +163,92 @@ def estoque_importar(request):
 
 #@login_required
 def veiculo_detalhe(request, pk):
-    """Ficha do veículo com os dados do próprio cadastro (sem preços calculados nem limites de desconto)."""
+    """Ficha do veículo: dados do cadastro, avaliação técnica (com a nota) e fotos/vídeos."""
     v = get_object_or_404(Veiculo.objects.select_related("marca", "categoria", "loja", "empresa", "laudo"), pk=pk)
-    return render(request, "stok/veiculo_detalhe.html", {"v": v})
+    return render(request, "stok/veiculo_detalhe.html", {
+        "v": v,
+        "avaliacoes": v.avaliacoes.select_related("item"),
+        "nota": v.notas.first(),
+        "midias": v.midias.all(),
+        "parecer": v.pareceres.first(),
+    })
+
+
+def _garantir_avaliacoes(veiculo):
+    """Cria a linha de avaliação para cada item padrão que o veículo ainda não tem."""
+    ItemAvaliacao.garantir_padrao()
+    existentes = veiculo.avaliacoes.values_list("item_id", flat=True)
+    AvaliacaoItem.objects.bulk_create([
+        AvaliacaoItem(veiculo=veiculo, item=item)
+        for item in ItemAvaliacao.objects.exclude(pk__in=list(existentes))
+    ])
+
+
+@login_required
+def veiculo_avaliacao(request, pk):
+    """Avaliação técnica por item (abre no modal). Ao salvar, recalcula a nota e volta para a ficha."""
+    v = get_object_or_404(Veiculo, pk=pk)
+    _garantir_avaliacoes(v)
+    formset = AvaliacaoFormSet(request.POST or None, instance=v, prefix="av",
+                               queryset=v.avaliacoes.select_related("item"))
+    if request.method == "POST" and formset.is_valid():
+        formset.save()
+        services.atualizar_nota(v)
+        messages.success(request, "Avaliação salva e nota técnica recalculada.")
+        return redirect("stok:veiculo_detalhe", pk=v.pk)
+    return render(request, "stok/avaliacao_form.html", {
+        "v": v, "formset": formset, "parecer": v.pareceres.first(), "erro_ia": ""})
+
+
+@login_required
+@require_POST
+def veiculo_laudo_ia(request, pk):
+    """Lê o PDF do laudo e mostra o parecer (situação, observação e pontos para verificar). Não altera a avaliação."""
+    v = get_object_or_404(Veiculo, pk=pk)
+    _garantir_avaliacoes(v)
+    erro = ""
+    try:
+        laudo_pdf.analisar_laudo(v)
+    except laudo_pdf.LaudoError as ex:
+        erro = str(ex)
+    # Formulário ligado ao POST: as alterações ainda não salvas continuam na tela.
+    formset = AvaliacaoFormSet(request.POST, instance=v, prefix="av",
+                               queryset=v.avaliacoes.select_related("item"))
+    return render(request, "stok/avaliacao_form.html", {
+        "v": v, "formset": formset, "parecer": v.pareceres.first(), "erro_ia": erro})
+
+
+@login_required
+@require_POST
+def veiculo_nota(request, pk):
+    v = get_object_or_404(Veiculo, pk=pk)
+    services.atualizar_nota(v)
+    messages.success(request, "Nota técnica recalculada.")
+    return redirect("stok:veiculo_detalhe", pk=v.pk)
+
+
+@login_required
+def veiculo_midia(request, pk):
+    """Envio de foto ou vídeo (abre no modal). A câmera do celular é usada quando disponível."""
+    v = get_object_or_404(Veiculo, pk=pk)
+    form = MidiaForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        midia = form.save(commit=False)
+        midia.veiculo = v
+        midia.save()
+        messages.success(request, f"Arquivo enviado ao veículo {v.placa}.")
+        return redirect("stok:veiculo_detalhe", pk=v.pk)
+    return render(request, "stok/midia_form.html", {"v": v, "form": form})
+
+
+@login_required
+@require_POST
+def veiculo_midia_excluir(request, pk, midia_pk):
+    midia = get_object_or_404(MidiaVeiculo, pk=midia_pk, veiculo_id=pk)
+    midia.arquivo.delete(save=False)
+    midia.delete()
+    messages.success(request, "Arquivo removido.")
+    return redirect("stok:veiculo_detalhe", pk=pk)
 
 
 def veiculo_calcular(request, pk):
@@ -214,12 +302,14 @@ def _erros_metrica(form, escalas, faixas):
 
 @user_passes_test(lambda u: u.is_staff)
 def metrica_nova(request):
-    """Métrica do dia. Na primeira abertura do dia, copia as regras da métrica vigente (ou o padrão)."""
+    """Métrica do dia. Abre na prévia. Ao salvar pelo modal (AJAX), volta para a prévia com a confirmação."""
     hoje = timezone.localdate()
     metrica = Metrica.objects.filter(data=hoje).first() or Metrica.criar_para(hoje, request.user)
     form = MetricaForm(request.POST or None, instance=metrica)
     escalas = EscalaFormSet(request.POST or None, instance=metrica, prefix="esc")
     faixas = FaixaFormSet(request.POST or None, instance=metrica, prefix="fx")
+    sucesso = ""
+    erros = []
     if request.method == "POST":
         if form.is_valid() and escalas.is_valid() and faixas.is_valid():
             with transaction.atomic():
@@ -228,18 +318,26 @@ def metrica_nova(request):
                 m.save()
                 escalas.save()
                 faixas.save()
-            messages.success(request, "Métrica salva. Os descontos já valem para os próximos cálculos.")
-            return redirect("stok:estoque")
-        erros = _erros_metrica(form, escalas, faixas)
-    else:
-        erros = []
+            sucesso = "Métrica salva. Os descontos já valem para os próximos cálculos."
+            if request.headers.get("x-requested-with") != "XMLHttpRequest":
+                messages.success(request, sucesso)
+                return redirect("stok:estoque")
+            # Mesmo fluxo do modal: formulários recarregados a partir do que foi salvo.
+            metrica.refresh_from_db()
+            form = MetricaForm(instance=metrica)
+            escalas = EscalaFormSet(instance=metrica, prefix="esc")
+            faixas = FaixaFormSet(instance=metrica, prefix="fx")
+        else:
+            erros = _erros_metrica(form, escalas, faixas)
     return render(request, "stok/metrica_form.html", {
         "form": form,
         "escalas": escalas,
         "faixas": faixas,
         "metrica": metrica,
         "erros": erros,
-        "previa": _previa_descontos(Metrica.objects.get(pk=metrica.pk)) if metrica.pk else [],
+        "modo": "editar" if erros else "visualizar",
+        "sucesso": sucesso,
+        "previa": _previa_descontos(Metrica.objects.get(pk=metrica.pk)),
         "previa_qtd": PREVIA_QTD,
     })
 

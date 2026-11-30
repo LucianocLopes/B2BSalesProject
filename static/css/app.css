@@ -29,3 +29,20 @@
 @media (prefers-reduced-motion: reduce) {
   #overlay-processando .girar { animation-duration: 2.4s; }
 }
+
+/* Abas bloqueadas (modo da métrica): visíveis, mas sem ação */
+.aba-btn:disabled,
+.aba-btn.aba-bloqueada {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: transparent;
+  color: rgb(129 140 248);
+}
+.aba-btn:disabled:hover,
+.aba-btn.aba-bloqueada:hover {
+  background: transparent;
+  color: rgb(129 140 248);
+}
+
+/* Garante que elementos com o atributo hidden fiquem ocultos, mesmo com classes de display (ex.: flex) */
+[hidden] { display: none !important; }

@@ -169,7 +169,7 @@ class Proposta(models.Model):
     STATUS = [("rascunho", "Rascunho"), ("enviada", "Enviada"), ("aceita", "Aceita"),
               ("recusada", "Recusada"), ("cancelada", "Cancelada")]
 
-    cliente = models.ForeignKey("core.Cliente", null=True, blank=True, on_delete=models.SET_NULL, related_name="propostas")
+    cliente = models.ForeignKey("crm.Cliente", null=True, blank=True, on_delete=models.SET_NULL, related_name="propostas")
     cliente_nome = models.CharField("Nome do cliente (sem cadastro)", max_length=150, blank=True)
     metrica = models.ForeignKey(Metrica, null=True, blank=True, on_delete=models.PROTECT, related_name="propostas",
                                 help_text="Métrica vigente na data da proposta; guardada para o histórico.")
@@ -229,3 +229,109 @@ class ItemProposta(models.Model):
     @property
     def economia(self):
         return self.valor_tabela - self.preco_final
+
+
+# ============================ Avaliação técnica e material do veículo ============================
+class ItemAvaliacao(models.Model):
+    """Item avaliado no veículo (teto, motor, pneus...). A lista padrão é criada na primeira avaliação."""
+    GRUPOS = [("externo", "Externo"), ("pneus", "Pneus e rodas"), ("interno", "Interior"), ("mecanica", "Mecânica e elétrica")]
+    ITENS_PADRAO = [
+        ("externo", "Teto"), ("externo", "Capô"), ("externo", "Para-choque dianteiro"), ("externo", "Para-choque traseiro"),
+        ("externo", "Portas"), ("externo", "Laterais"), ("externo", "Colunas"), ("externo", "Paralamas"),
+        ("externo", "Vidros"), ("externo", "Faróis e lanternas"), ("externo", "Pintura"),
+        ("pneus", "Pneus"), ("pneus", "Estepe"), ("pneus", "Rodas"),
+        ("interno", "Bancos"), ("interno", "Painel e acabamento"), ("interno", "Ar condicionado"),
+        ("interno", "Ferramentas e macaco"), ("interno", "Tapetes e forros"),
+        ("mecanica", "Motor"), ("mecanica", "Câmbio / transmissão"), ("mecanica", "Suspensão"),
+        ("mecanica", "Freios"), ("mecanica", "Direção"), ("mecanica", "Parte elétrica"),
+        ("mecanica", "Peças internas / vazamentos"),
+    ]
+    nome = models.CharField(max_length=80, unique=True)
+    grupo = models.CharField(max_length=10, choices=GRUPOS, default="externo")
+    ordem = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["grupo", "ordem", "nome"]
+
+    def __str__(self):
+        return self.nome
+
+    @classmethod
+    def garantir_padrao(cls):
+        for ordem, (grupo, nome) in enumerate(cls.ITENS_PADRAO):
+            cls.objects.get_or_create(nome=nome, defaults={"grupo": grupo, "ordem": ordem})
+
+
+class AvaliacaoItem(models.Model):
+    ESTADOS = [("bom", "Bom"), ("regular", "Regular"), ("ruim", "Ruim")]
+    veiculo = models.ForeignKey("Veiculo", on_delete=models.CASCADE, related_name="avaliacoes")
+    item = models.ForeignKey(ItemAvaliacao, on_delete=models.PROTECT, related_name="avaliacoes")
+    estado = models.CharField("Aspecto", max_length=10, choices=ESTADOS, default="bom")
+    gasto_previsto = models.DecimalField("Gasto previsto (R$)", max_digits=12, decimal_places=2, default=0,
+                                         validators=[MinValueValidator(0)])
+    observacao = models.TextField("Observações", blank=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["item__grupo", "item__ordem", "item__nome"]
+        constraints = [models.UniqueConstraint(fields=["veiculo", "item"], name="avaliacao_unica_por_item")]
+
+    def __str__(self):
+        return f"{self.veiculo.placa} · {self.item} · {self.get_estado_display()}"
+
+
+class NotaTecnica(models.Model):
+    """Nota de 0 a 10 do veículo. Guarda cada recálculo com a fonte (regras ou IA) e a justificativa."""
+    veiculo = models.ForeignKey("Veiculo", on_delete=models.CASCADE, related_name="notas")
+    nota = models.DecimalField(max_digits=4, decimal_places=1)
+    gasto_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    fonte = models.CharField(max_length=10, default="regras")
+    justificativa = models.TextField(blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]
+
+    @property
+    def fonte_legivel(self):
+        return "IA" if self.fonte == "ia" else "Regras"
+
+
+class MidiaVeiculo(models.Model):
+    """Foto ou vídeo do veículo (material de apresentação e de inspeção)."""
+    TIPOS = [("foto", "Foto"), ("video", "Vídeo")]
+    EXTENSOES = {"foto": (".jpg", ".jpeg", ".png", ".webp"), "video": (".mp4", ".mov", ".webm")}
+    veiculo = models.ForeignKey("Veiculo", on_delete=models.CASCADE, related_name="midias")
+    tipo = models.CharField(max_length=5, choices=TIPOS, default="foto")
+    arquivo = models.FileField(upload_to="veiculos/%Y/%m/")
+    legenda = models.CharField(max_length=200, blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["criado_em", "id"]
+
+    def __str__(self):
+        return f"{self.get_tipo_display()} de {self.veiculo.placa}"
+
+    def clean(self):
+        nome = (self.arquivo.name or "").lower() if self.arquivo else ""
+        if nome and not nome.endswith(self.EXTENSOES.get(self.tipo, ())):
+            raise ValidationError(f"Arquivo não compatível com “{self.get_tipo_display()}”. "
+                                  f"Use {', '.join(self.EXTENSOES[self.tipo])}.")
+
+
+class ParecerLaudo(models.Model):
+    """Parecer da IA sobre o laudo em PDF do veículo. São sugestões: só viram avaliação ao serem salvas."""
+    veiculo = models.ForeignKey("Veiculo", on_delete=models.CASCADE, related_name="pareceres")
+    url = models.URLField(max_length=500)
+    parecer = models.TextField()
+    sugestoes = models.JSONField(default=list, blank=True)  # [{item, estado, observacao}]
+    pontos = models.JSONField(default=list, blank=True)     # [texto]
+    nota_sugerida = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]
+
+    def __str__(self):
+        return f"Parecer de {self.veiculo.placa} em {self.criado_em:%d/%m/%Y}"

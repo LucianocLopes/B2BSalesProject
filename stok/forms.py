@@ -5,7 +5,18 @@ from django.forms import BaseInlineFormSet
 from .models import EscalaQuantidade, FaixaTempoPatio, Metrica, Veiculo
 
 
-class PercentualField(forms.DecimalField):
+class DecimalBRField(forms.DecimalField):
+    """Número decimal que aceita vírgula ou ponto ('2000,50' ou '2000.50'), sem o limite de percentual."""
+
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = value.strip()
+            if "," in value:
+                value = value.replace(".", "").replace(",", ".")
+        return super().to_python(value)
+
+
+class PercentualField(DecimalBRField):
     """Percentual de 0 a 100 que aceita vírgula ou ponto decimal ('3,5' ou '3.5').
 
     O formato brasileiro usa ',' como decimal e '.' como milhar. Só removemos o '.' quando há ','
@@ -103,6 +114,30 @@ class PropostaForm(forms.Form):
     observacoes = forms.CharField(required=False, label="Observações", widget=forms.Textarea(attrs={"rows": 3}))
 
     def __init__(self, *args, **kwargs):
-        from core.models import Cliente
+        from crm.models import Cliente
         super().__init__(*args, **kwargs)
         self.fields["cliente"].queryset = Cliente.objects.filter(ativo=True)
+
+
+from .models import AvaliacaoItem, MidiaVeiculo  # noqa: E402
+
+
+class AvaliacaoItemForm(forms.ModelForm):
+    gasto_previsto = DecimalBRField(max_digits=12, decimal_places=2, min_value=0, label="Gasto previsto (R$)")
+
+    class Meta:
+        model = AvaliacaoItem
+        fields = ["estado", "gasto_previsto", "observacao"]
+        labels = {"gasto_previsto": "Gasto previsto (R$)", "observacao": "Observações"}
+        widgets = {"observacao": forms.TextInput(attrs={"placeholder": "Ex.: risco na porta do motorista"})}
+
+
+AvaliacaoFormSet = forms.inlineformset_factory(Veiculo, AvaliacaoItem, form=AvaliacaoItemForm, extra=0, can_delete=False)
+
+
+class MidiaForm(forms.ModelForm):
+    class Meta:
+        model = MidiaVeiculo
+        fields = ["tipo", "arquivo", "legenda"]
+        labels = {"legenda": "Legenda (opcional)"}
+        widgets = {"arquivo": forms.ClearableFileInput(attrs={"accept": "image/*,video/*", "capture": "environment"})}

@@ -3,7 +3,8 @@
 
 {% block content_main %}
 {% comment %} Conteúdo do modal da métrica. O modal (stok/index.html) carrega este fragmento por AJAX. {% endcomment %}
-<div id="modal-form-wrapper" class="space-y-4" data-componente="abas"{% if erros %} data-aba-inicial="{{ erros.0.0 }}"{% endif %}>
+<div id="modal-form-wrapper" class="space-y-4" data-componente="metrica" data-modo="{{ modo }}"
+     data-aba-inicial="{% if erros %}{{ erros.0.0 }}{% else %}regras{% endif %}" data-url-recarregar="{% url 'stok:metrica_nova' %}">
 
   <!-- Cabeçalho -->
   <div class="flex items-start justify-between gap-3 pb-3 border-b border-indigo-800">
@@ -18,6 +19,10 @@
     </button>
   </div>
 
+  {% if sucesso %}
+  <div role="status" class="p-3 text-xs bg-emerald-950/70 border border-emerald-700 text-emerald-100 rounded-lg">{{ sucesso }}</div>
+  {% endif %}
+
   {% if erros %}
   <div role="alert" class="p-3 text-xs bg-rose-950/80 border border-rose-700 text-rose-100 rounded-lg space-y-1">
     <p class="font-semibold">Não foi possível salvar. Corrija os itens abaixo:</p>
@@ -29,21 +34,54 @@
 
   <!-- Abas -->
   <div role="tablist" aria-label="Seções da métrica" class="flex gap-1 p-1 bg-indigo-950/70 border border-indigo-800/80 rounded-xl overflow-x-auto">
-    <button type="button" role="tab" id="tab-regras" aria-controls="painel-regras" aria-selected="true" data-aba="regras"
+    <button type="button" role="tab" id="tab-previa" aria-controls="painel-previa" aria-selected="true" data-aba="previa"
+            class="aba-btn flex-1 min-w-max px-3 py-2 text-xs font-semibold rounded-lg transition">Prévia</button>
+    <button type="button" role="tab" id="tab-regras" aria-controls="painel-regras" aria-selected="false" data-aba="regras"
             class="aba-btn flex-1 min-w-max px-3 py-2 text-xs font-semibold rounded-lg transition">Regras gerais</button>
     <button type="button" role="tab" id="tab-escalas" aria-controls="painel-escalas" aria-selected="false" data-aba="escalas"
             class="aba-btn flex-1 min-w-max px-3 py-2 text-xs font-semibold rounded-lg transition">Escalonamento</button>
     <button type="button" role="tab" id="tab-faixas" aria-controls="painel-faixas" aria-selected="false" data-aba="faixas"
             class="aba-btn flex-1 min-w-max px-3 py-2 text-xs font-semibold rounded-lg transition">Faixas de pátio</button>
-    <button type="button" role="tab" id="tab-previa" aria-controls="painel-previa" aria-selected="false" data-aba="previa"
-            class="aba-btn flex-1 min-w-max px-3 py-2 text-xs font-semibold rounded-lg transition">Prévia</button>
   </div>
 
   <form method="post" action="{% url 'stok:metrica_nova' %}" class="space-y-4">
     {% csrf_token %}
 
+    <!-- ABA 4: PRÉVIA -->
+    <section id="painel-previa" role="tabpanel" aria-labelledby="tab-previa" data-painel="previa"
+             class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-4 space-y-3">
+      <div class="flex items-start justify-between gap-3">
+      <div class="space-y-1">
+        <h5 class="text-xs font-semibold text-indigo-100">Prévia com a métrica salva</h5>
+        <p class="text-[11px] text-indigo-300 leading-relaxed">
+          Desconto máximo que as regras <strong>salvas</strong> dão a um veículo, conforme o pátio (linhas) e o tamanho do lote (colunas).
+          Use para conferir antes de sair da tela.
+        </p>
+      </div>
+      </div>
+      {% if previa %}
+      <div class="overflow-x-auto border border-indigo-800/70 rounded-lg">
+        <table class="w-full text-xs text-center border-collapse">
+          <thead class="bg-indigo-950 text-indigo-300 text-[11px] uppercase">
+            <tr><th class="p-2.5 text-left">TP (dias)</th>{% for q in previa_qtd %}<th class="p-2.5">{{ q }} veíc.</th>{% endfor %}</tr>
+          </thead>
+          <tbody class="divide-y divide-indigo-800/60">
+            {% for linha in previa %}
+            <tr>
+              <td class="p-2.5 text-left font-semibold text-indigo-100">{{ linha.tp }}</td>
+              {% for valor in linha.valores %}<td class="p-2.5 tabular-nums">{{ valor|floatformat:2 }}%</td>{% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-[11px] text-indigo-300">Salve a métrica para ver a prévia.</p>
+      {% endif %}
+    </section>
+
     <!-- ABA 1: REGRAS GERAIS -->
-    <section id="painel-regras" role="tabpanel" aria-labelledby="tab-regras" data-painel="regras"
+    <section id="painel-regras" role="tabpanel" aria-labelledby="tab-regras" data-painel="regras" hidden
              class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-4 space-y-4">
       <div class="space-y-1">
         <h5 class="text-xs font-semibold text-indigo-100">Regras gerais de desconto</h5>
@@ -216,44 +254,20 @@
       </template>
     </section>
 
-    <!-- ABA 4: PRÉVIA -->
-    <section id="painel-previa" role="tabpanel" aria-labelledby="tab-previa" data-painel="previa" hidden
-             class="bg-indigo-950/60 border border-indigo-800/80 rounded-xl p-4 space-y-3">
-      <div class="space-y-1">
-        <h5 class="text-xs font-semibold text-indigo-100">Prévia com a métrica salva</h5>
-        <p class="text-[11px] text-indigo-300 leading-relaxed">
-          Desconto máximo que as regras <strong>salvas</strong> dão a um veículo, conforme o pátio (linhas) e o tamanho do lote (colunas).
-          Use para conferir antes de sair da tela. Se a prévia não mudar após salvar, verifique se a aba de Regras gerais foi preenchida.
-        </p>
+    <!-- Rodapé: muda conforme o modo (visualizar / editar) -->
+    <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-indigo-800/80">
+      <div data-so-visualizar class="flex items-center gap-3">
+        <button type="button" data-fechar-modal
+                class="px-3 py-1.5 text-xs font-medium text-indigo-300 hover:text-white hover:underline transition">Retornar</button>
+        <button type="button" data-entrar-edicao
+                class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">Alterar / incluir métrica</button>
       </div>
-      {% if previa %}
-      <div class="overflow-x-auto border border-indigo-800/70 rounded-lg">
-        <table class="w-full text-xs text-center border-collapse">
-          <thead class="bg-indigo-950 text-indigo-300 text-[11px] uppercase">
-            <tr><th class="p-2.5 text-left">TP (dias)</th>{% for q in previa_qtd %}<th class="p-2.5">{{ q }} veíc.</th>{% endfor %}</tr>
-          </thead>
-          <tbody class="divide-y divide-indigo-800/60">
-            {% for linha in previa %}
-            <tr>
-              <td class="p-2.5 text-left font-semibold text-indigo-100">{{ linha.tp }}</td>
-              {% for valor in linha.valores %}<td class="p-2.5 tabular-nums">{{ valor|floatformat:2 }}%</td>{% endfor %}
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+      <div data-so-editar hidden class="flex items-center gap-3">
+        <button type="button" data-cancelar-edicao
+                class="px-3 py-1.5 text-xs font-medium text-indigo-300 hover:text-white hover:underline transition">Cancelar</button>
+        <button type="submit"
+                class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">Salvar</button>
       </div>
-      {% else %}
-      <p class="text-[11px] text-indigo-300">Salve a métrica para ver a prévia.</p>
-      {% endif %}
-    </section>
-
-    <!-- Rodapé -->
-    <div class="flex items-center justify-end gap-3 pt-3 border-t border-indigo-800/80">
-      <button type="button"
-              data-fechar-modal
-              class="px-3 py-1.5 text-xs font-medium text-indigo-300 hover:text-white hover:underline transition">Cancelar</button>
-      <button type="submit"
-              class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">Salvar métrica</button>
     </div>
   </form>
 </div>

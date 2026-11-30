@@ -159,15 +159,18 @@
 
   // Envio de formulário dentro do modal: se a resposta ainda tiver o formulário, há erro e
   // ele é reexibido; senão a página foi redirecionada e trocamos o conteúdo principal.
-  async function enviarFormularioDoModal(form) {
-    var botao = form.querySelector('[type="submit"]');
+  async function enviarFormularioDoModal(form, acionado) {
+    var botao = acionado || form.querySelector('[type="submit"]');
     var textoOriginal = botao ? botao.textContent : "";
-    if (botao) { botao.disabled = true; botao.textContent = "Salvando…"; }
+    var texto = (botao && botao.getAttribute("data-texto")) || "Salvando…";
+    // O botão acionado pode trocar o destino (formaction), ex.: "Analisar laudo com IA".
+    var destino = (botao && botao.getAttribute("formaction")) || form.action || window.location.href;
+    if (botao) { botao.disabled = true; botao.textContent = texto; }
     try {
-      var r = await requisicao(form.action || window.location.href, {
+      var r = await requisicao(destino, {
         metodo: (form.method || "POST").toUpperCase(),
         corpo: new FormData(form),
-        texto: "Salvando…"
+        texto: texto
       });
       var doc = new DOMParser().parseFromString(r.texto, "text/html");
       if (doc.getElementById("modal-form-wrapper")) {
@@ -261,7 +264,7 @@
     var noModal = form.closest("#app-modal-content");
     if (noModal) {
       evento.preventDefault();
-      enviarFormularioDoModal(form);
+      enviarFormularioDoModal(form, evento.submitter);
       return;
     }
     // Envio comum: a página vai mudar; o overlay fica até a nova página carregar.

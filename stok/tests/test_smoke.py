@@ -34,7 +34,5 @@ class SmokeTelasStokTests(TestCase):
         self.assertEqual(self.client.get(reverse("stok:lote"), params).status_code, 200)
         self.assertEqual(self.client.get(reverse("stok:proposta_nova"), params).status_code, 200)
 
-    def test_rotas_de_midia_removidas(self):
-        from django.urls import NoReverseMatch
-        with self.assertRaises(NoReverseMatch):
-            reverse("stok:veiculo_midia", args=[self.v.pk])
+    def test_rotas_de_midia_existem(self):
+        self.assertTrue(reverse("stok:veiculo_midia", args=[self.v.pk]).endswith("/midia/"))

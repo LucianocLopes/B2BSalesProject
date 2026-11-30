@@ -159,3 +159,49 @@ class MetricaTelaTests(TestCase):
         self.assertEqual(r.status_code, 302)
         self.metrica.refresh_from_db()
         self.assertEqual(self.metrica.desconto_tp_curto, Decimal("3.00"))
+
+
+class MetricaModosTests(TestCase):
+    def setUp(self):
+        self.coord = get_user_model().objects.create_user("coord3", password="x", is_staff=True)
+        self.client.force_login(self.coord)
+        self.url = reverse("stok:metrica_nova")
+        self.client.get(self.url)
+        self.metrica = Metrica.objects.get(data=timezone.localdate())
+
+    def test_abre_em_visualizar_com_previa_primeiro(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn('data-modo="visualizar"', html)
+        self.assertIn('data-aba-inicial="regras"', html)  # sem erro, a inicial é prévia pelo componente
+        self.assertLess(html.index('data-aba="previa"'), html.index('data-aba="regras"'))
+        self.assertIn("data-entrar-edicao", html)
+        self.assertIn("Retornar", html)
+        self.assertIn('data-so-editar hidden', html)  # botões Cancelar/Salvar começam ocultos
+
+    def test_rodape_tem_os_dois_grupos_de_botoes(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("data-so-visualizar", html)
+        self.assertIn("data-so-editar", html)
+        self.assertIn("data-cancelar-edicao", html)
+        self.assertIn('type="submit"', html)
+
+    def test_salvar_pelo_modal_volta_para_visualizar(self):
+        r = self.client.post(self.url, dados_post(self.metrica, desconto_tp_curto="4,5"),
+                             HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        html = r.content.decode()
+        self.assertIn('id="modal-form-wrapper"', html)
+        self.assertIn('data-modo="visualizar"', html)
+        self.assertIn("Métrica salva", html)
+        self.metrica.refresh_from_db()
+        self.assertEqual(self.metrica.desconto_tp_curto, Decimal("4.50"))
+
+    def test_salvar_sem_ajax_redireciona(self):
+        r = self.client.post(self.url, dados_post(self.metrica, desconto_tp_curto="4"))
+        self.assertRedirects(r, reverse("stok:estoque"), fetch_redirect_response=False)
+
+    def test_erro_mantem_o_modo_editar_com_a_aba_do_erro(self):
+        r = self.client.post(self.url, dados_post(self.metrica, desconto_tp_curto="150"),
+                             HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        html = r.content.decode()
+        self.assertIn('data-modo="editar"', html)
+        self.assertIn('data-aba-inicial="regras"', html)

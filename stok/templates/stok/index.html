@@ -54,13 +54,21 @@
       <!-- Item: Exportar PDF -->
       <a href="{% url 'stok:estoque_pdf' %}{% if base_qs %}?{{ base_qs }}{% endif %}" 
         title="Exportar PDF"
-        class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium text-indigo-200 hover:bg-rose-600/80 hover:text-white transition">
+        class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium text-indigo-200 hover:bg-indigo-600 hover:text-white transition">
         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v6m0 0l-2-2m2 2l2-2"/>
         </svg>
         <span class="whitespace-nowrap group-[.is-collapsed]/sidebar:hidden">Exportar PDF</span>
       </a>      
+    <!-- Item: CRM de prospecção -->
+      <a href="{% url 'crm:lista' %}" title="CRM"
+         class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium text-indigo-200 hover:bg-indigo-800/60 hover:text-white transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 10-6 0"/>
+        </svg>
+        <span class="whitespace-nowrap group-[.is-collapsed]/sidebar:hidden">CRM</span>
+      </a>
     <!-- Item Exemplo: Propostas -->
       <a href="{% url 'stok:propostas' %}" title="Propostas"
          class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium text-indigo-200 hover:bg-indigo-800/60 hover:text-white transition">

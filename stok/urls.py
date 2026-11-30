@@ -14,4 +14,9 @@ urlpatterns = [
     path("propostas/<int:pk>/", v.proposta_detalhe, name="proposta_detalhe"),
     path("<int:pk>/", v.veiculo_detalhe, name="veiculo_detalhe"),
     path("veiculo/<int:pk>/calcular/", v.veiculo_calcular, name="veiculo_calcular"),
+    path("<int:pk>/avaliacao/", v.veiculo_avaliacao, name="veiculo_avaliacao"),
+    path("<int:pk>/nota/", v.veiculo_nota, name="veiculo_nota"),
+    path("<int:pk>/laudo-ia/", v.veiculo_laudo_ia, name="veiculo_laudo_ia"),
+    path("<int:pk>/midia/", v.veiculo_midia, name="veiculo_midia"),
+    path("<int:pk>/midia/<int:midia_pk>/excluir/", v.veiculo_midia_excluir, name="veiculo_midia_excluir"),
 ]

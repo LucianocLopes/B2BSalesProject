@@ -68,6 +68,90 @@
   </section>
   {% endif %}
 
+  <!-- Avaliação técnica -->
+  <section class="bg-indigo-950/50 border border-indigo-800/80 rounded-xl p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-800/80 pb-1.5">
+      <h5 class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Avaliação técnica</h5>
+      <div class="flex items-center gap-2">
+        {% if nota %}
+          <span class="px-2.5 py-1 text-xs font-bold text-white rounded-md bg-indigo-600" title="Calculada por {{ nota.fonte_legivel }} em {{ nota.criado_em|date:'d/m/Y H:i' }}">Nota {{ nota.nota|floatformat:1 }} / 10</span>
+        {% endif %}
+        <a href="{% url 'stok:veiculo_avaliacao' v.pk %}" data-open-modal="{% url 'stok:veiculo_avaliacao' v.pk %}"
+           class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Avaliar</a>
+        <form method="post" action="{% url 'stok:veiculo_nota' v.pk %}" class="m-0">{% csrf_token %}
+          <button type="submit" class="px-3 py-1.5 text-xs font-medium text-indigo-200 bg-indigo-950/80 border border-indigo-700 hover:bg-indigo-800 rounded-lg transition">Recalcular nota</button>
+        </form>
+      </div>
+    </div>
+
+    {% if avaliacoes %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs text-left">
+        <thead class="text-indigo-400 text-[10px] uppercase">
+          <tr><th class="py-1.5 pr-3">Item</th><th class="py-1.5 pr-3">Aspecto</th><th class="py-1.5 pr-3 text-right">Gasto previsto</th><th class="py-1.5">Observações</th></tr>
+        </thead>
+        <tbody class="divide-y divide-indigo-800/50">
+          {% for a in avaliacoes %}
+          <tr>
+            <td class="py-1.5 pr-3 text-white">{{ a.item.nome }}</td>
+            <td class="py-1.5 pr-3">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold {% if a.estado == 'bom' %}bg-emerald-700 text-emerald-50{% elif a.estado == 'regular' %}bg-amber-600 text-amber-50{% else %}bg-rose-700 text-rose-50{% endif %}">{{ a.get_estado_display }}</span>
+            </td>
+            <td class="py-1.5 pr-3 text-right tabular-nums">R$ {{ a.gasto_previsto|floatformat:2|intcomma }}</td>
+            <td class="py-1.5 text-indigo-200">{{ a.observacao|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if nota.justificativa %}<p class="text-[11px] text-indigo-300">{{ nota.justificativa }}</p>{% endif %}
+    {% if parecer %}
+    <div class="mt-2 p-3 bg-indigo-950/70 border border-indigo-800/70 rounded-lg space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold text-indigo-200">Parecer da IA sobre o laudo</span>
+        <span class="text-[10px] text-indigo-400">{{ parecer.criado_em|date:"d/m/Y H:i" }}</span>
+      </div>
+      <p class="text-xs text-indigo-100 whitespace-pre-line">{{ parecer.parecer }}</p>
+    </div>
+    {% endif %}
+    {% else %}
+      <p class="text-xs text-indigo-300">Nenhuma avaliação registrada. Use o botão Avaliar.</p>
+    {% endif %}
+  </section>
+
+  <!-- Fotos e vídeos -->
+  <section class="bg-indigo-950/50 border border-indigo-800/80 rounded-xl p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-800/80 pb-1.5">
+      <h5 class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Fotos e vídeos</h5>
+      <a href="{% url 'stok:veiculo_midia' v.pk %}" data-open-modal="{% url 'stok:veiculo_midia' v.pk %}"
+         class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Adicionar foto ou vídeo</a>
+    </div>
+
+    {% if midias %}
+    <ul class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {% for m in midias %}
+      <li class="bg-indigo-950/70 border border-indigo-800/60 rounded-lg overflow-hidden">
+        {% if m.tipo == "foto" %}
+          <a href="{{ m.arquivo.url }}" target="_blank" rel="noopener" class="block">
+            <img src="{{ m.arquivo.url }}" alt="{{ m.legenda|default:'Foto do veículo' }}" loading="lazy" class="w-full h-32 object-cover">
+          </a>
+        {% else %}
+          <video src="{{ m.arquivo.url }}" controls preload="metadata" class="w-full h-32 object-cover bg-black"></video>
+        {% endif %}
+        <div class="p-2 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-indigo-200 truncate">{{ m.legenda|default:m.get_tipo_display }}</span>
+          <form method="post" action="{% url 'stok:veiculo_midia_excluir' v.pk m.pk %}" class="m-0" data-texto="Removendo…">{% csrf_token %}
+            <button type="submit" class="text-[11px] text-indigo-300 hover:text-white hover:underline">Remover</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="text-xs text-indigo-300">Nenhuma foto ou vídeo cadastrado.</p>
+    {% endif %}
+  </section>
+
   <!-- Rodapé -->
   <div class="flex items-center justify-end gap-3 pt-3 border-t border-indigo-800/80">
     {% if v.laudo_link %}

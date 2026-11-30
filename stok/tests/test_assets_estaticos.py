@@ -67,7 +67,7 @@ class ViewsComAssetsTests(TestCase):
         staff = get_user_model().objects.create_user("coord", password="x", is_staff=True)
         self.client.force_login(staff)
         r = self.client.get(reverse("stok:metrica_nova"))
-        self.assertContains(r, 'data-componente="abas"')
+        self.assertContains(r, 'data-componente="metrica"')
         self.assertNotContains(r, "<script>")
 
     def test_metrica_com_erro_abre_a_aba_do_erro(self):
@@ -97,3 +97,56 @@ class ModalInsereBlocoComAtributosTests(SimpleTestCase):
         js = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
         self.assertIn("bloco.outerHTML", js)
         self.assertNotIn("fragmento.innerHTML", js)
+
+
+class SelecaoParaLoteTests(TestCase):
+    """Regressão: a seleção ficava só na página atual e o lote recebia poucos veículos.
+    Agora a seleção é guardada no navegador e enviada inteira ao montar o lote."""
+
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_user("sel", password="x"))
+        for i in range(25):
+            Veiculo.objects.create(placa=f"SEL{i:04d}", modelo=f"M{i:02d}", valor_chamada=Decimal("50000"),
+                                   valor_fipe=Decimal("60000"), tempo_patio=45)
+
+    def test_caixas_nao_enviam_ids_diretamente(self):
+        r = self.client.get(reverse("stok:estoque"))
+        self.assertContains(r, 'data-selecao-id=')
+        self.assertNotContains(r, 'name="ids"')
+        self.assertContains(r, 'data-componente="selecao-lote"')
+
+    def test_componente_de_selecao_existe_e_e_carregado(self):
+        js = (STATIC / "js" / "componentes" / "selecao-lote.js").read_text(encoding="utf-8")
+        for trecho in ("sessionStorage", "data-ids-injetados", "window.App.componentes[\"selecao-lote\"]"):
+            self.assertIn(trecho, js)
+        base = (Path(settings.BASE_DIR) / "templates" / "base.html").read_text(encoding="utf-8")
+        self.assertIn("js/componentes/selecao-lote.js", base)
+
+    def test_lote_recebe_todos_os_ids_enviados(self):
+        ids = list(Veiculo.objects.values_list("pk", flat=True)[:12])
+        r = self.client.get(reverse("stok:lote"), {"ids": ids})
+        self.assertEqual(r.context["qtd"], 12)
+
+
+class PdfCorIndigoTests(TestCase):
+    def test_exportar_pdf_usa_indigo_no_hover_e_nao_vermelho(self):
+        self.client.force_login(get_user_model().objects.create_user("pdfc", password="x"))
+        r = self.client.get(reverse("stok:estoque"))
+        html = r.content.decode()
+        bloco = html[html.index('title="Exportar PDF"') - 200: html.index('Exportar PDF</span>')]
+        self.assertIn("hover:bg-indigo-600", bloco)
+        self.assertNotIn("rose", bloco)
+
+
+class FichaAbreComoFragmentoTests(TestCase):
+    """Regressão: a ficha abria no modal com o menu lateral, porque faltava o bloco #modal-form-wrapper."""
+
+    def test_ficha_tem_o_bloco_do_modal(self):
+        from stok.models import Veiculo
+        self.client.force_login(get_user_model().objects.create_user("frag", password="x"))
+        v = Veiculo.objects.create(placa="FRG0001", modelo="Uno", valor_chamada=Decimal("1"))
+        html = self.client.get(reverse("stok:veiculo_detalhe", args=[v.pk])).content.decode()
+        self.assertIn('id="modal-form-wrapper"', html)
+        # O menu lateral (sidebar) fica fora do bloco: o modal insere só o conteúdo.
+        self.assertLess(html.index('id="sidebar"'), html.index('id="modal-form-wrapper"'))
+        self.assertLess(html.index('id="modal-form-wrapper"'), html.index("Identificação"))
