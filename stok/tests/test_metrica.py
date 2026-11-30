@@ -82,8 +82,13 @@ class MetricaTelaTests(TestCase):
         self.coord = get_user_model().objects.create_user("coord", password="x", is_staff=True)
         self.client.force_login(self.coord)
         self.url = reverse("stok:metrica_nova")
+        Metrica.objects.filter(data=timezone.localdate()).delete()
         self.client.get(self.url)  # cria a métrica do dia com o padrão
         self.metrica = Metrica.objects.get(data=timezone.localdate())
+        self.metrica.desconto_tp_curto = Decimal("3.00")
+        self.metrica.desconto_tp_longo = Decimal("3.00")
+        self.metrica.save(update_fields=["desconto_tp_curto", "desconto_tp_longo"])
+        self.metrica.faixas.all().delete()
 
     def test_primeira_abertura_cria_uma_metrica_por_dia(self):
         self.client.get(self.url)

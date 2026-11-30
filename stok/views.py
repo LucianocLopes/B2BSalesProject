@@ -107,7 +107,7 @@ def _filtros_legiveis(params):
     return saida
 
 
-#@login_required
+@login_required
 def estoque_lista(request):
     qs = _filtrar_estoque(request.GET).order_by("marca__nome", "modelo")
     # metrica = Metrica.vigente()
@@ -134,7 +134,7 @@ def estoque_lista(request):
         "selects": [(n, rotulo, c.objects.all(), request.GET.get(n, "")) for n, rotulo, c in SELECTS]})
 
 
-#@login_required
+@login_required
 def estoque_pdf(request):
     qs = _filtrar_estoque(request.GET).order_by("marca__nome", "modelo")
     linhas = [linha_pdf(v) for v in qs]
@@ -148,7 +148,7 @@ def estoque_pdf(request):
     return resposta
 
 
-#@login_required
+@login_required
 def estoque_importar(request):
     form = ImportForm(request.POST or None, request.FILES or None)
     if form.is_valid():
@@ -161,7 +161,7 @@ def estoque_importar(request):
     return _form(request, form, "Importar estoque (Excel/CSV)", "stok:estoque")
 
 
-#@login_required
+@login_required
 def veiculo_detalhe(request, pk):
     """Ficha do veículo: dados do cadastro, avaliação técnica (com a nota) e fotos/vídeos."""
     v = get_object_or_404(Veiculo.objects.select_related("marca", "categoria", "loja", "empresa", "laudo"), pk=pk)
