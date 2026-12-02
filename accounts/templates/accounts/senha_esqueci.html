@@ -1,0 +1,14 @@
+{% extends "accounts/auth_base.html" %}
+{% block auth_conteudo %}
+  <div>
+    <h1 class="text-lg font-bold text-white">Esqueci minha senha</h1>
+    <p class="text-xs text-indigo-300">Informe o e-mail da conta e enviaremos o link para criar uma nova senha.</p>
+  </div>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {{ form.email }}
+    {% if form.email.errors %}<span class="block text-[11px] text-rose-400">{{ form.email.errors|join:" " }}</span>{% endif %}
+    <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition">Enviar link</button>
+  </form>
+  <p class="text-xs text-center"><a href="{% url 'accounts:login' %}" class="text-indigo-300 hover:text-white hover:underline">Voltar ao login</a></p>
+{% endblock %}

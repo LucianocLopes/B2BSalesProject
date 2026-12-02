@@ -1,0 +1,21 @@
+{% extends "accounts/auth_base.html" %}
+{% block auth_conteudo %}
+  {% if validlink %}
+    <h1 class="text-lg font-bold text-white">Nova senha</h1>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {% for campo in form %}
+        <div class="space-y-1.5">
+          <label for="{{ campo.id_for_label }}" class="block text-xs font-medium text-indigo-200">{{ campo.label }}</label>
+          {{ campo }}
+          {% if campo.errors %}<span class="block text-[11px] text-rose-400">{{ campo.errors|join:" " }}</span>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition">Salvar nova senha</button>
+    </form>
+  {% else %}
+    <h1 class="text-lg font-bold text-white">Link inválido</h1>
+    <p class="text-sm text-indigo-200">Este link já foi usado ou expirou. Peça um novo na recuperação de senha.</p>
+    <a href="{% url 'accounts:senha_esqueci' %}" class="block text-center py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition">Pedir novo link</a>
+  {% endif %}
+{% endblock %}

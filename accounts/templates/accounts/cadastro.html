@@ -1,0 +1,19 @@
+{% extends "accounts/auth_base.html" %}
+{% block auth_conteudo %}
+  <div>
+    <h1 class="text-lg font-bold text-white">Solicitar cadastro</h1>
+    <p class="text-xs text-indigo-300">Depois de enviar, confirme o e-mail pelo link que chegará na sua caixa de entrada.</p>
+  </div>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {% for campo in form %}
+      <div class="space-y-1.5">
+        <label for="{{ campo.id_for_label }}" class="block text-xs font-medium text-indigo-200">{{ campo.label }}</label>
+        {{ campo }}
+        {% if campo.errors %}<span class="block text-[11px] text-rose-400">{{ campo.errors|join:" " }}</span>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Enviar solicitação</button>
+  </form>
+  <p class="text-xs text-center"><a href="{% url 'accounts:login' %}" class="text-indigo-300 hover:text-white hover:underline">Já tenho conta: entrar</a></p>
+{% endblock %}

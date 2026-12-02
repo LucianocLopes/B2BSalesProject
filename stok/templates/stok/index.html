@@ -20,13 +20,17 @@
       </div>
 
       <div class="overflow-hidden whitespace-nowrap transition-opacity duration-200 group-[.is-collapsed]/sidebar:hidden">
-        <span class="block text-sm font-bold text-white tracking-wide">STOK PRO</span>
-        <span class="block text-[10px] text-indigo-300">Gestão de Veículos</span>
+        <span class="block text-sm font-bold text-white tracking-wide">B2B Sales</span>
+        <span class="block text-[10px] text-indigo-300">Estoque e precificação</span>
       </div>
     </button>
 
     <!-- MENU LATERAL -->
     <nav class="flex-1 py-4 px-2.5 space-y-1.5 overflow-y-auto" aria-label="Menu principal">
+      <a href="{% url 'accounts:dashboard' %}" title="Painel" class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium text-indigo-200 hover:bg-indigo-800/60 hover:text-white transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-10.5z"/></svg>
+        <span class="whitespace-nowrap group-[.is-collapsed]/sidebar:hidden">Painel</span>
+      </a>
       
       <!-- Item: Estoque -->
       <a href="{% url 'stok:estoque' %}" title="Estoque"
@@ -61,6 +65,14 @@
         </svg>
         <span class="whitespace-nowrap group-[.is-collapsed]/sidebar:hidden">Exportar PDF</span>
       </a>      
+    <!-- Item: CRM de prospecção -->
+      <a href="{% url 'crm:lista' %}" title="CRM"
+         class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium text-indigo-200 hover:bg-indigo-800/60 hover:text-white transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 10-6 0"/>
+        </svg>
+        <span class="whitespace-nowrap group-[.is-collapsed]/sidebar:hidden">CRM</span>
+      </a>
     <!-- Item Exemplo: Propostas -->
       <a href="{% url 'stok:propostas' %}" title="Propostas"
          class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium text-indigo-200 hover:bg-indigo-800/60 hover:text-white transition">
@@ -95,7 +107,7 @@
     <header class="h-16 px-4 sm:px-6 bg-indigo-900/40 border-b border-indigo-800/80 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
         {% block navbar_left %}
-          <span class="text-xs font-medium text-indigo-300 truncate">Painel Administrativo</span>
+          <a href="{% url 'accounts:dashboard' %}" class="text-xs font-medium text-indigo-300 hover:text-white truncate">‹ Voltar ao painel</a>
         {% endblock %}
       </div>
 

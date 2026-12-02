@@ -20,7 +20,7 @@ class WsgiTests(SimpleTestCase):
         def start_response(status, headers, exc_info=None):
             capturado["status"] = status
 
-        environ = RequestFactory().get("/").environ
+        environ = RequestFactory().get("/core/").environ
         corpo = b"".join(wsgi.application(environ, start_response))
 
         self.assertTrue(capturado["status"].startswith("200"))
@@ -32,5 +32,5 @@ class AsgiTests(TestCase):
         self.assertIsInstance(asgi.application, ASGIHandler)
 
     async def test_raiz_responde_via_cliente_assincrono(self):
-        response = await self.async_client.get("/")
+        response = await self.async_client.get("/core/")
         self.assertEqual(response.status_code, 200)

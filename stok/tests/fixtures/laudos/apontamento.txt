@@ -1,0 +1,506 @@
+CAUT+CONST+VÍDEO
+
+ SITUAÇÃO GERAL
+
+                            APROVADO COM APONTAMENTO
+ APRESENTAÇÃO
+
+
+
+
+ DADOS GERAIS
+ NO. LAUDO:                                              6333622
+ DATA DE VISTORIA:                                       14/10/2026 16:58
+ UNIDADE:                                                SANTO ANDRÉ - PERIMETRAL
+ PRESTADOR DE SERVIÇO:                                   SUPERVISAO SANTO ANDRE VISTORIAS AUTOMOTIVAS LTDA - ME
+ CNPJ:                                                   38145489000162
+ CLIENTE CONTRATANTE:                                    UNIDAS ATACADO - MAUA
+
+ DADOS GERAIS DO VEÍCULO
+ MARCA:                                                  FIAT
+ MODELO:                                                 DUCATO MB COMF-19
+ COR:                                                    BRANCA
+ ANO FABRICAÇÃO:                                         2023
+ ANO MODELO:                                             2024
+ PLACA:                                                  SYK3I85
+ RENAVAM:                                                01377156467
+ COMBUSTÍVEL:                                            DIESEL
+
+
+ RESUMO DE STATUS
+                                        S TESTE BÁSICO E PRESENÇA DE DETERMINADOS ITENS E ACESSÓRIOS.
+         TESTE FUNCIONAL/ACESSÓRIOS
+                                        ANALISA AS CONDIÇÕES DA GRAVAÇÃO DO CHASSI DO VEÍCULO. ITEM DE IDENTIFICAÇÃO
+         CHASSI .                       OBRIGATÓRIO.
+                                        ANALISA AS CONDIÇÕES DA NUMERAÇÃO IDENTIFICADORA DO MOTOR.
+         MOTOR .
+                                        ANALISA AS CONDIÇÕES DA NUMERAÇÃO IDENTIFICADORA DO CÂMBIO, QUANDO PRESENTE E
+         CÂMBIO .                       VISÍVEL.
+                                        ANALISA AS ETIQUETAS DE IDENTIFICAÇÃO AUTODESTRUTÍVEIS, QUANDO EXISTENTES E
+         ETA'S                          OBRIGATÓRIAS.
+                                        VERIFICA AS CONDIÇÕES DAS PLACAS IDENTIFICADORAS DIANTEIRA E TRASEIRA.
+         PLACAS
+                                        ANALISA A GRAVAÇÃO DA PORÇÃO VIS DO CHASSI NOS VIDROS QUANDO OBRIGATÓRIOS.
+         VIDROS
+                                        ANALISA, NAS PARTES VISÍVEIS, AS CONDIÇÕES DOS PRINCIPAIS PONTOS ESTRUTURAIS DA
+         ESTRUTURA VEICULAR             CARROCERIA, TRAZENDO POSSÍVEIS INDICAÇÕES DE REPAROS.
+                                        O HISTÓRICO VEICULAR, QUANDO CONTRATADO, TRAZ OS DADOS DISPONÍVEIS NAQUELE
+         HIST. VEICULAR (CONF. PESQU:   MOMENTO DAS PRINCIPAIS BASES INFORMATIVAS.
+                                        VERIFICA SE O VEÍCULO POSSUI ALGUMA MODIFICAÇÃO PASSÍVEL DE ANÁLISE REGULARIZADA
+         DOCUMENTAÇÃO                   NO CRLV.
+                                        VERIFICA AS CONDIÇÕES ESTÉTICAS DA REGIÃO FRONTAL DO VEÍCULO.
+         CONST.(ESTÉTICA FRONTAL)
+
+
+
+
+              SYK3I85                                                                                               Página 0 de 10
+
+                  6333622
+CAUT+CONST+VÍDEO
+
+                                              VERIFICA AS CONDIÇÕES ESTÉTICAS DAS LATERAIS ESQUERA E DIREITA.
+       CONST.(LAT. ESQ E DIR.)
+                                              VERIFICA AS CONDIÇÕES ESTÉTICAS DO INTERIOR E OUTROS DETALHES DO VEÍCULO.
+       CONST.(INTERIOR E OUTROS)
+                                              VERIFICA AS CONDIÇÕES DA BANDA DE RODAGEM DOS PNEUS E DO ESTEPE
+       PNEUS VEÍCULOS LEVES
+
+
+
+
+ OBSERVAÇÃO
+
+ NADA CONSTA
+
+
+
+
+ TESTE FUNCIONAL/ACESSÓRIOS
+  • TESTE FUNCIONAL/ACESSÓRIOS V2
+    FUNCIONAMENTO DO VEÍCULO. :                                FUNCIONAL
+    PAINEL DE INSTRUMENTOS LIGADO (FOTO). :                    FUNCIONAL
+    CENTRAL MULT/RÁDIO. :                                      NÃO FUNCIONAL
+    VOLANTE. :                                                 DANIFICADO
+    PAINEL LADO DIREITO. :                                     DANIFICADO
+    AR CONDICIONADO. :                                         NÃO FUNCIONAL
+    ABERTURA DO TETO SOLAR. :                                  NÃO POSSUI
+    MECANISMO DE ABERT. E FECHAM. DOS VIDROS ELÉTRICOS.:       FUNCIONAL
+    RETROVISORES ELÉTRICOS. :                                  NÃO POSSUI
+    LIMPADOR DO VIDRO DIANTEIRO. :                             FUNCIONAL
+    LIMPADOR DO VIDRO TRASEIRO.. :                             NÃO POSSUI
+    POSSUI MANUAL DO VÉICULO NO ATO DA VISTORIA. :             NÃO
+    FOI APRESENTADA CHAVE RESERVA NO ATO DA VISTORIA. :        NÃO
+    CHAVE DE RODA/MACACO. :                                    POSSUI
+    TRIANGULO. :                                               POSSUI
+    ANTENA. :                                                  NÃO POSSUI
+    TAPETES. :                                                 POSSUI
+    CAPOTA (VEÍCULOS COM CAÇAMBA). :                           NÃO POSSUI
+    PROTETOR DE CAÇAMBA. :                                     NÃO POSSUI
+
+
+
+
+ CHASSI .
+  NO. CHASSI NA BIN:                                           ZFA250000R2Y17797
+  NO. CHASSI NO VEÍCULO:                                       ZFA250000R2Y17797
+  NO. CHASSI NO DOCUMENTO:                                     ZFA250000R2Y17797
+
+
+
+
+  • GRAVAÇÃO DO CHASSI
+    NUMERAÇÃO IDENTIFICADORA :                                 DENTRO DOS PADRÕES HABITUAIS DO FABRICANTE
+    CHAPA SUPORTE :                                            REGIÃO ÍNTEGRA
+
+
+
+
+ MOTOR .
+  NO. MOTOR NA BIN:                                            10DZ944220441
+  NO. MOTOR NO VEÍCULO:                                        10DZ944220441
+  NO. MOTOR NO DOCUMENTO:                                      10DZ944220441
+
+  • NUMERAÇÃO DO MOTOR
+    DENTRO DOS PADRÕES HABITUAIS DO FABRICANTE
+
+
+
+
+             SYK3I85                                                                                                      Página 1 de 10
+
+                 6333622
+CAUT+CONST+VÍDEO
+
+
+   É A MESMA QUE CONSTA NA BIN OU CRLV
+
+
+
+
+ CÂMBIO .
+ NO. CÂMBIO NA BIN:                                 NÃO POSSUI CADASTRO
+ NO. CÂMBIO NO VEÍCULO:                             NUMERAÇÃO OBSTRUÍDA
+
+ • NUMERAÇÃO DO CÂMBIO
+   NUMERAÇÃO OBSTRUÍDA (ITEM EXCLUÍDO DO PARECER)
+   NÃO POSSUI CADASTRO NA BIN
+
+
+
+
+ ETA'S
+ • ETIQUETAS DE IDENTIFICAÇÃO
+   ETA MOTOR :                                      ETA DENTRO DOS PADRÕES / NUMERAÇÃO COINCIDE COM O CHASSI
+   ETA BATENTE DA PORTA :                           ETA DENTRO DOS PADRÕES / NUMERAÇÃO COINCIDE COM O CHASSI
+   ETA ASSOALHO :                                   NÃO OBRIGATÓRIO
+   PLAQUETA ANO FABRICAÇÃO :                        PLAQUETA OK (NACIONAIS E IMPORT. APÓS 1999)
+
+
+
+
+ PLACAS
+ • PLACA DIANTEIRA
+   PLACA DENTROS DOS PADRÕES
+
+ • PLACA TRASEIRA
+   PLACA DENTROS DOS PADRÕES
+
+
+
+
+ VIDROS
+ • CONDIÇÃO DO CHASSI NOS VIDROS.
+   PARABRISA :                                      GRAVAÇÃO ORIGINAL / COINCIDE COM O CHASSI
+   PORTA DIANTE. ESQ. :                             GRAVAÇÃO ORIGINAL / COINCIDE COM O CHASSI
+   PORTA TRAS. ESQ / LAT TRAS. ESQ. :               NÃO APLICADO
+   VIGIA TRASEIRO. :                                GRAVAÇÃO ORIGINAL / COINCIDE COM O CHASSI
+   PORTA TRAS. DIR / LAT TRAS. DIR. :               NÃO APLICADO
+   PORTA DIANTE. DIR. :                             GRAVAÇÃO ORIGINAL / COINCIDE COM O CHASSI
+
+
+
+
+ ESTRUTURA VEICULAR
+ • ESTRUTURA VEICULAR - DIANTEIRA
+   LONGARINA DIANTEI. ESQ. :                        CORROSÃO INICIAL
+   LONGARINA DIANTEI. DIR :                         CORROSÃO INICIAL
+   TORRE DO AMORTECEDOR DIANTEI. ESQ. :             CORROSÃO INICIAL
+   TORRE DO AMORTECEDOR DIANTEI. DIR. :             CORROSÃO INICIAL
+   PAINEL CORTA FOGO . :                            CORROSÃO INICIAL
+   PAINEL DIANT. INF./SUP. OU ALMA DO PARACHOQUE:   AMASSADO
+   CRASHBOX (PARAFUSADO) . :                        SEM AVARIAS APARENTES
+   CRASHBOX/QUADRO DO RADIADOR (SOLDADO) . :        CORROSÃO INICIAL
+   PARALAMA INT. DIANTEI. DIR. :                    SEM AVARIAS APARENTES
+   PARALAMA INT. DIANTEI. ESQ. :                    SEM AVARIAS APARENTES
+
+ • ESTRUTURA VEICULAR - TRASEIRA
+   LONGARINA TRASEI. ESQ. :                         PEQUENO REPARO/AVARIA OU CORROSÃO INICIAL
+
+
+
+
+            SYK3I85                                                                                            Página 2 de 10
+
+                 6333622
+CAUT+CONST+VÍDEO
+
+
+   LONGARINA TRASEI. DIR. :                               PEQUENO REPARO/AVARIA OU CORROSÃO INICIAL
+   CAIXA DE RODA TRASEI. ESQ. :                           SEM AVARIAS APARENTES
+   CAIXA DE RODA TRASEI. DIR. :                           SEM AVARIAS APARENTES
+   PAINEL TRASEIRO . :                                    AMASSADO
+   CONDIÇÕES DA CAÇAMBA (COMPART. DE CARGA) . :           NÃO APLICADO
+   PAINEL TRAS. DA CABINE (SEPARAÇÃO CAÇAMBA):            NÃO APLICADO
+
+  • ESTRUTURA VEICULAR - LATERAIS
+   FOLHA LAT. TRASEI. DIR. :                              SEM AVARIAS APARENTES
+   FOLHA LAT. TRASEI. ESQ. :                              SEM AVARIAS APARENTES
+   CAIXA DE AR DIREITA . :                                SEM AVARIAS APARENTES
+   CAIXA DE AR ESQUERDA . :                               AMASSADO/AVARIADO
+   COLUNA ESQ. (A) . :                                    SEM AVARIAS APARENTES
+   COLUNA ESQ. (B) . :                                    SEM AVARIAS APARENTES
+   COLUNA ESQ. (C) . :                                    NÃO APLICADO
+   COLUNA DIR. (A) . :                                    SEM AVARIAS APARENTES
+   COLUNA DIR. (B) . :                                    SEM AVARIAS APARENTES
+   COLUNA DIR. (C) . :                                    NÃO APLICADO
+
+  • ESTRUTURA VEICULAR - OUTROS
+   ASSOALHO DO MONOBLOCO (HABITÁCULO, ÁREA VISÍVEL) . :   SEM AVARIAS APARENTES (ÁREA VISÍVEL)
+   ASSOALHO DO PORTAMALAS / CAÇAMBA . :                   SEM AVARIAS APARENTES (ÁREA VISÍVEL)
+   CAIXA DE ESTEPE(DIVISÃO ASSOALHO DO PORTAMALAS):       AMASSADO/AVARIADO
+   ALONGAMENTO DE CHASSI (PESADOS) . :                    NÃO APLICADO
+   ESTRUTURA DO TETO . :                                  SEM AVARIAS APARENTES (ÁREA VISÍVEL)
+   FOLHA DO TETO . :                                      AMASSADO/AVARIADO
+
+
+
+
+ HIST. VEICULAR (CONF. PESQUISA CONTRATADA):
+  • HISTÓRICO VEICULAR
+   NENHUM REGISTRO ENCONTRADO
+
+
+
+
+ DOCUMENTAÇÃO
+  • CRLV/PESQUISA NOVO
+   RESTRIÇÃO TRIBUTÁRIA/BLOQUEIOS DIVERSOS
+
+  • VEÍCULO NOVO
+   NENHUM REGISTRO ENCONTRADO
+
+
+
+
+ CONST.(ESTÉTICA FRONTAL)
+  • ESTÉTICA - FRENTE
+   PARACHOQUE DIANT. :                                    AVARIA ATÉ 10CM/PEQUENAS AVARIAS
+   CAPÔ :                                                 AVARIA ATÉ 10CM/PEQUENAS AVARIAS
+   GRADE DIANT. :                                         PEQUENA AVARIA
+   CONJUNTO FARÓIS PRINCIPAIS DIANT. :                    BOAS CONDIÇÕES
+   FARÓIS AUXILIARES DIANT. (MILHA) :                     NÃO POSSUI
+
+
+
+
+ CONST.(LAT. ESQ E DIR.)
+  • ESTÉTICA - LAT ESQ
+   PARALAMA DIANT. ESQ. :                                 BOAS CONDIÇÕES
+   COLUNAS DIANT. ESQ. (ARCO EXTERNO) :                   BOAS CONDIÇÕES
+
+
+
+
+             SYK3I85                                                                                  Página 3 de 10
+
+               6333622
+CAUT+CONST+VÍDEO
+
+
+   PORTA DIANT. ESQ. :                      BOAS CONDIÇÕES
+   PORTA TRAS. ESQ. :                       BOAS CONDIÇÕES
+   LATERAL TRAS. ESQ. :                     BOAS CONDIÇÕES
+   RETROVISOR EXT. ESQ. :                   BOAS CONDIÇÕES
+   SOLEIRA ESQ. :                           BOAS CONDIÇÕES
+
+ • ESTÉTICA - LAT DIR
+   PARALAMA DIANT. DIR. :                   BOAS CONDIÇÕES
+   COLUNAS DIANT. DIR. (ARCO EXTERNO) :     BOAS CONDIÇÕES
+   PORTA DIANT. DIR. :                      BOAS CONDIÇÕES
+   PORTA TRAS. DIR. :                       BOAS CONDIÇÕES
+   LATERAL TRAS. DIR. :                     BOAS CONDIÇÕES
+   RETROVISOR EXT. DIR. :                   BOAS CONDIÇÕES
+   SOLEIRA DIR. :                           BOAS CONDIÇÕES
+
+
+
+
+ CONST.(INTERIOR E OUTROS)
+ • ESTÉTICA - INTERIOR
+   BANCOS DIANTEIROS:                       DESGASTADO
+   BANCO TRASEIRO:                          DESGASTADO
+   FORRO DO TETO :                          BOAS CONDIÇÕES
+   DIFUSOR DO AC/VENTILADOR :               BOAS CONDIÇÕES
+   PORTA OBJETOS CENTRAL :                  AVARIADO/QUEBRADO
+
+ • ESTÉTICA - OUTROS
+   TAMPA PORTAMALAS :                       AVARIA ATÉ 10CM/PEQUENAS AVARIAS
+   PARACHOQUE TRAS. :                       AVARIA ATÉ 10CM/PEQUENAS AVARIAS
+   REGIÃO DO TETO :                         BOAS CONDIÇÕES
+   CONJUNTO LANTERNAS TRAS. :               BOAS CONDIÇÕES
+
+
+
+
+ PNEUS VEÍCULOS LEVES
+ • CONDIÇÕES DOS PNEUS (BANDA DE RODAGEM)
+   PNEU DIANTEIRO DIREITO :                 DESGASTADO OU DANIFICADO (OU TWI MENOR QUE 1,6 MM)
+   PNEU DIANTEIRO ESQUERDO :                DESGASTADO OU DANIFICADO (OU TWI MENOR QUE 1,6 MM)
+   PNEU TRASEIRO ESQUERDO :                 DESGASTADO OU DANIFICADO (OU TWI MENOR QUE 1,6 MM)
+   PNEU TRASEIRO DIREITO :                  DESGASTADO OU DANIFICADO (OU TWI MENOR QUE 1,6 MM)
+   PNEU ESTEPE :                            AUSENTE/AVARIADO
+
+
+
+
+ MÓDULO DE VÍDEO
+
+
+
+
+ CLIQUE AQUI PARA ABRIR O VÍDEO
+
+
+
+
+            SYK3I85                                                                              Página 4 de 10
+
+               6333622
+CAUT+CONST+VÍDEO
+
+
+ OBSERVAÇÕES GERAIS
+
+ - A PRESENTE VISTORIA POSSUI CARÁTER INFORMATIVO DE ANÁLISE PARTICULAR DO VEÍCULO VISTORIADO, NÃO SUBSTITUINDO A
+ PERÍCIA OFICIAL DO INSTITUTO DE CRIMINALÍSTICA OU QUALQUER LAUDO OFICIAL DE ORGÃOS COMPETENTES. OS ORGÃOS OFICIAIS
+ POSSUEM FERRAMENTAS PRÓPRIAS DE ANÁLISE, NÃO DISPONÍVEIS PARA EMPRESAS DE VISTORIA;
+ - A UNIDADE SUPER VISÃO PRESTADORA DE SERVIÇO ABAIXO DESCRITA NÃO SE RESPONSABILIZA POR QUAISQUER MODIFICAÇÕES
+ POSTERIORES A REALIZAÇÃO DA VISTORIA. ESTE DOCUMENTO POSSUI SUA VALIDADE NO EXATO MOMENTO DA VISTORIA;
+ - OS ITENS ANALISADOS RESPEITAM O ESCOPO DO RESPECTIVO SERVIÇO CONTRATADO, QUE SÃO APENAS OS ITENS INDICADOS NO
+ PRESENTE DOCUMENTO, DENTRO DOS CRITÉRIOS ESTABELECIDOS EM CADA UM DELES, NÃO ABRAGENDO NENHUM ITEM QUE NÃO ESTEJA
+ PRESENTE NESTA VISTORIA;
+ - O STATUS/RESULTADO FINAL SEGUE O CRITÉRIO DE AVALIAÇÃO DESENVOLVIDO PELA SUPER VISÃO PERÍCIAS E VISTORIAS LTDA.
+ PODENDO ESTE SER ALTERADO SEM PRÉVIA COMUNICAÇÃO (ÚLTIMA ATUALIZAÇÃO 18/11/2023);
+ - OS ITENS ESTRUTURAIS ANALISADOS COMTEMPLAM AS REGIÕES VISÍVEIS, PASSIVEIS DE SEREM ANALISADAS SEM DESMONTAGEM DE
+ PEÇAS;
+ - A SUPER VISÃO DISPONIBILIZA NA ÍNTEGRA OS DADOS FORNECIDOS PELAS EMPRESAS DE PESQUISA, NÃO SE RESPONSABILIZANDO POR
+ INFORMAÇÕES VINDAS DESTES FORNECEDORES POR SE TRATAREM DE BASES DE TERCEIROS;
+ - CRITÉRIO DE AVALIAÇÃO DAS SEGURADORAS: AS COMPANHIAS DE SEGURO POSSUEM SEUS PRÓPRIOS MÉTODOS E CRITÉRIOS DE
+ AVALIAÇÃO DE RISCO PARA ACEITAÇÃO OU NÃO DA COBERTURA SECURITÁRIA, POR ESSE MOTIVO INFORMAMOS QUE O RESULTADO
+ DESTA VISTORIA, INDEPENDE DA ACEITAÇÃO OU NÃO DA SEGURADORA;
+ - A SUPER VISÃO NÃO VALIDA A EXISTÊNCIA OU O FUNCIONAMENTO DAS BOLSAS DE AIRBAG NO VEÍCULO;
+ - MULTAS, DÉBITOS, RESTRIÇÕES FINANCEIRAS COMO GRAVAME OU OUTROS, NÃO FAZEM PARTE DO ESCOPO DA VISTORIA;
+ - NÃO VERIFICAMOS A PROCEDÊNCIA DA INFORMAÇÃO DE HODOMETRO EM NOSSAS VISTORIAS DEVIDO A INEXISTÊNCIA DE FERRAMENTAS
+ QUE PERMITAM 100% DE ASSERTIVIDADE. O KM COLETADO E INFORMADO NESTE LAUDO É O QUE ESTAVA REGISTRADO NO PAINEL DE
+ INSTRUMENTOS NO ATO DA VISTORIA.
+ - OS ITENS DOS TESTES FUNCIONAIS SÃO REALIZADOS COM O ACIONAMENTO INICIAL DOS DISPOSITIVOS NO MOMENTO DA VISTORIA,
+ APONTANDO APENAS O SEU FUNCIONAMENTO NAQUELE MOMENTO. NÃO SÃO REALIZADOS TESTES DE EQUIPAMENTOS ELETRÔNICOS,
+ DESMONTAGENS OU MANUTENÇÕES. CASO O INTERESSADO QUEIRA UM PARECER DETALHADO DOS ITENS, DEVE-SE PROCURAR UM
+ PROFISSIONAL ESPECIALIZADO.
+ - A ANÁLISE ESTÉTICA VERIFICA AS CONDIÇÕES DOS ITENS APONTADOS NO CHECKLIST, NÃO CONTEMPLANDO ANÁLISE DE PINTURA;
+ - A ANÁLISE DOS PNEUS LIMITA-SE A MEDIÇÃO DA BANDA DE RODAGEM QUE ESTIVER VISUALMENTE ACESSÍVEL;
+
+
+
+
+            SYK3I85                                                                                           Página 5 de 10
+
+              6333622
+CAUT+CONST+VÍDEO
+
+                           FOTOS
+    LAT. 90 GRAUS DIR.   LAT. 90 GRAUS ESQ.    FRENTE 90 GRAUS
+
+
+
+
+    TRASEIRA 90 GRAUS    Compartimento motor          Motor
+
+
+
+
+         Câmbio           Etiqueta ETA Motor          Chassi
+
+
+
+
+      Foto eta coluna           Placa          Data Cinto Segurança
+
+
+
+
+       SYK3I85                                                        Página 6 de 10
+
+          6333622
+CAUT+CONST+VÍDEO
+
+      Gravação do vidro           Torre amort diant/direita        Torre amort diant/esquer
+
+
+
+
+   Longarina dianti/direita     Longarina dianteira/esquerda           Painel Dianteiro
+
+
+
+
+       Caixa De Ar Esq                Assoalho Central              Trilho Coluna Tras. Esq
+
+
+
+
+   Longarina traseira/direita   Longarina traseira/esquerda    JUNÇÃO ASSOALHO/PAINE LTRAS
+
+
+
+
+         SYK3I85                                                                              Página 7 de 10
+
+            6333622
+CAUT+CONST+VÍDEO
+
+   Assoalho Int. Portamalas      Trilho Coluna Tras. Dir       CAIXA DE AR DIR.
+
+
+
+
+       Acabamento P.E          Multimídia / Painel Central      Acabamento P.D
+
+
+
+
+   PNEU/RODA DIANT. ESQ        PNEU/RODA TRAS. ESQ           PNEU/RODA DIANT. DIR
+
+
+
+
+   Pneus/Rodas Traseiro Dir.          Pneu Estepe            FOLHA EXT. DO TETO
+
+
+
+
+         SYK3I85                                                                  Página 8 de 10
+
+            6333622
+CAUT+CONST+VÍDEO
+
+        TETO INTERNO              VOLANTE            PAINEL LADO DIREITO
+
+
+
+
+  CENTRAL MULT/COMANDOS AC   MANOPLA DO CÂMBIO     PEDAIS DE ACEL/FREIO/EMB.
+
+
+
+
+     RETROVISOR CENTRAL        Bancos dianteiros         Banco Traseiro
+
+
+
+
+           Bateria            EXTRA IMPRESSA 1         EXTRA IMPRESSA 2
+
+
+
+
+         SYK3I85                                                          Página 9 de 10
+
+           6333622
+CAUT+CONST+VÍDEO
+
+           EXTRA IMPRESSA 3                                    Extra1
+
+
+
+
+ Eu, UNIDAS ATACADO - MAUA, declaro ter recebido do prestador de serviço: SUPERVISAO SANTO ANDRE VISTORIAS
+ AUTOMOTIVAS LTDA - ME inscrita no CNPJ: 38.145.489/0001-62 e compreendido todas as informações contidas no ato da vistoria
+ do veículo, concordando que quaisquer esclarecimentos futuros sobre as condições do veículo ora vistoriado somente poderão ser
+ solicitados por mim.
+ Endereço: Rua Coronel Alfredo Fláquer - Centro - TEL: (11) 44275504
+                          Documento assinado eletronicamente com fundamento no art. g° 1°, do decreto n° 8.539, de 8 de outubro de
+                          2015 em 14/10/2026 16:58:32, conforme horário oficial de brasilia, por SUPERVISAO SANTO ANDRE VISTORIAS AUTOMOTIVAS LT
+                          A autenticação deste documento pode ser conferida no site: https//www.supervisao.com
+
+                          Responsável técnico pelo laudo: BRUNO REIS SALATA - 53302755
+                          Conferido por: LETICIA DOS SANTOS DE ARAUJO - 475278112
+
+
+
+
+              SYK3I85                                                                                                        Página 10 de 10
+
+                6333622
+

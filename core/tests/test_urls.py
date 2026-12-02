@@ -8,14 +8,14 @@ class CoreUrlsTests(SimpleTestCase):
     """Rotas declaradas em core/urls.py."""
 
     def test_reverse_index_aponta_para_raiz(self):
-        self.assertEqual(reverse("core:index"), "/")
+        self.assertEqual(reverse("core:index"), "/core/")
 
     def test_resolve_raiz_para_view_index(self):
-        match = resolve("/")
+        match = resolve("/core/")
         self.assertIs(match.func, views.index)
 
     def test_namespace_e_nome_da_rota(self):
-        match = resolve("/")
+        match = resolve("/core/")
         self.assertEqual(match.app_name, "core")
         self.assertEqual(match.namespace, "core")
         self.assertEqual(match.url_name, "index")

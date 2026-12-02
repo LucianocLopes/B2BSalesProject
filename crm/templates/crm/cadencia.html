@@ -1,0 +1,30 @@
+{% extends "stok/index.html" %}
+{% block title %}Cadência de 7 dias{% endblock %}
+
+{% block content_stok %}
+<div class="space-y-4">
+  <div class="pb-3 border-b border-indigo-800">
+    <h4 class="text-base font-bold text-white tracking-tight">Cadência de follow-up (7 dias)</h4>
+    <p class="text-xs text-indigo-300">Telefone e WhatsApp em sequência, com horário, objetivo, script e o que fazer diante de objeção.</p>
+  </div>
+  <div class="overflow-x-auto bg-indigo-950/60 border border-indigo-800/80 rounded-xl">
+    <table class="w-full text-xs text-left border-collapse">
+      <thead class="bg-indigo-950 text-indigo-300 text-[11px] uppercase">
+        <tr><th class="p-3">Etapa</th><th class="p-3">Canal</th><th class="p-3">Horário</th><th class="p-3">Objetivo</th><th class="p-3">Script</th><th class="p-3">Se houver objeção</th></tr>
+      </thead>
+      <tbody class="divide-y divide-indigo-800/60 align-top">
+        {% for p in passos %}
+        <tr>
+          <td class="p-3 font-semibold text-white">{{ p.etapa }}</td>
+          <td class="p-3 text-indigo-200">{{ p.canal }}</td>
+          <td class="p-3 tabular-nums text-indigo-200">{{ p.horario }}</td>
+          <td class="p-3 text-indigo-100">{{ p.objetivo }}<span class="block text-[10px] text-indigo-400">Gatilho: {{ p.gatilho }}</span></td>
+          <td class="p-3 text-indigo-100 italic">{{ p.script }}</td>
+          <td class="p-3 text-indigo-200">{{ p.objecao }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

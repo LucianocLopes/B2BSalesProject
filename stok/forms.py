@@ -114,7 +114,7 @@ class PropostaForm(forms.Form):
     observacoes = forms.CharField(required=False, label="Observações", widget=forms.Textarea(attrs={"rows": 3}))
 
     def __init__(self, *args, **kwargs):
-        from core.models import Cliente
+        from crm.models import Cliente
         super().__init__(*args, **kwargs)
         self.fields["cliente"].queryset = Cliente.objects.filter(ativo=True)
 

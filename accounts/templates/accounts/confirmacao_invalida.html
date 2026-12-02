@@ -1,0 +1,6 @@
+{% extends "accounts/auth_base.html" %}
+{% block auth_conteudo %}
+  <h1 class="text-lg font-bold text-white">Link inválido ou expirado</h1>
+  <p class="text-sm text-indigo-200">Este link de confirmação já foi usado ou não é mais válido. Entre com seu e-mail para receber um novo cadastro ou fale com o administrador.</p>
+  <a href="{% url 'accounts:login' %}" class="block text-center py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition">Voltar ao login</a>
+{% endblock %}

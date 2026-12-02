@@ -79,6 +79,7 @@ class Veiculo(models.Model):
                                                      decimal_places=2, default=0, editable=False)
     ativo = models.BooleanField(default=True)
     atualizado_em = models.DateTimeField(auto_now=True)
+    criado_em = models.DateTimeField(auto_now_add=True, null=True, blank=True)  # entrada no estoque
     observacoes_gerais = models.TextField("Observações gerais do veículo", blank=True)
     laudo = models.ForeignKey("StatusLaudo", null=True, blank=True, on_delete=models.PROTECT, related_name="veiculos",
                               verbose_name="Laudo")
@@ -169,7 +170,7 @@ class Proposta(models.Model):
     STATUS = [("rascunho", "Rascunho"), ("enviada", "Enviada"), ("aceita", "Aceita"),
               ("recusada", "Recusada"), ("cancelada", "Cancelada")]
 
-    cliente = models.ForeignKey("core.Cliente", null=True, blank=True, on_delete=models.SET_NULL, related_name="propostas")
+    cliente = models.ForeignKey("crm.Cliente", null=True, blank=True, on_delete=models.SET_NULL, related_name="propostas")
     cliente_nome = models.CharField("Nome do cliente (sem cadastro)", max_length=150, blank=True)
     metrica = models.ForeignKey(Metrica, null=True, blank=True, on_delete=models.PROTECT, related_name="propostas",
                                 help_text="Métrica vigente na data da proposta; guardada para o histórico.")

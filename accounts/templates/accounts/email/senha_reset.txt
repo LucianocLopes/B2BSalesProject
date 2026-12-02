@@ -1,0 +1,7 @@
+Olá, {{ user.get_short_name|default:user.get_username }}.
+
+Recebemos um pedido para redefinir a senha da sua conta no B2B Sales. Para criar uma nova senha, acesse:
+
+{{ protocol }}://{{ domain }}{% url 'accounts:senha_redefinir' uid token %}
+
+Se você não pediu isso, ignore esta mensagem; sua senha continua a mesma.

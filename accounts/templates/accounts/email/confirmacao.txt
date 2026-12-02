@@ -1,0 +1,7 @@
+Olá, {{ nome }}!
+
+Recebemos seu cadastro no B2B Sales. Para ativar sua conta, confirme seu e-mail pelo link abaixo:
+
+{{ link }}
+
+Se você não fez este cadastro, ignore esta mensagem.

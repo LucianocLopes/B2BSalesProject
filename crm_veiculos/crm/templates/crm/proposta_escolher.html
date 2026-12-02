@@ -1,7 +1,0 @@
-{% extends "crm/base.html" %}{% block content %}
-<h4>Montar proposta — escolher cliente</h4>
-<p class="small text-muted">{{ ids|length }} veículo(s) selecionado(s) no estoque.</p>
-<div class="list-group">{% for e in clientes %}<a class="list-group-item list-group-item-action" href="{% url 'proposta_nova' e.pk %}?{% for i in ids %}ids={{ i }}{% if not forloop.last %}&{% endif %}{% endfor %}">{{ e }} <small class="text-muted">· {{ e.get_tipo_negocio_display|default:"sem tipo" }}</small></a>
-{% empty %}<div class="list-group-item">Nenhum cliente cadastrado.</div>{% endfor %}</div>
-<a class="d-inline-block mt-3" href="{% url 'estoque' %}">‹ Voltar ao estoque</a>
-{% endblock %}

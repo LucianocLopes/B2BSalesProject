@@ -1,0 +1,33 @@
+{% extends "stok/index.html" %}
+{% block title %}Rotina de 1 hora{% endblock %}
+
+{% block content_stok %}
+<div class="space-y-4">
+  <div class="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-indigo-800">
+    <div>
+      <h4 class="text-base font-bold text-white tracking-tight">Rotina diária de prospecção</h4>
+      <p class="text-xs text-indigo-300">Bloco cronometrado de 60 minutos, com meta e critério de conclusão por bloco.</p>
+    </div>
+    <p class="text-xs text-indigo-200">Total: <strong class="text-white tabular-nums">{{ total }} min</strong></p>
+  </div>
+  <div class="overflow-x-auto bg-indigo-950/60 border border-indigo-800/80 rounded-xl">
+    <table class="w-full text-xs text-left border-collapse">
+      <thead class="bg-indigo-950 text-indigo-300 text-[11px] uppercase">
+        <tr><th class="p-3">Bloco</th><th class="p-3">Janela (min)</th><th class="p-3 text-right">Duração</th><th class="p-3">Foco</th><th class="p-3">Meta</th><th class="p-3">Critério de conclusão</th></tr>
+      </thead>
+      <tbody class="divide-y divide-indigo-800/60 align-top">
+        {% for b in blocos %}
+        <tr>
+          <td class="p-3 font-semibold text-white">{{ b.bloco }}</td>
+          <td class="p-3 tabular-nums text-indigo-200">{{ b.janela }}</td>
+          <td class="p-3 text-right tabular-nums text-indigo-200">{{ b.minutos }}</td>
+          <td class="p-3 text-indigo-100">{{ b.foco }}</td>
+          <td class="p-3 text-indigo-200">{{ b.meta }}</td>
+          <td class="p-3 text-indigo-200">{{ b.criterio }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

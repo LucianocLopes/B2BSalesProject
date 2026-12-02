@@ -21,7 +21,7 @@ from .models import (Categoria, Loja, Marca, Metrica, StatusLaudo, Veiculo, Empr
 from .precificacao import Regras, calcular_desconto, preco_unitario, precificar_lote, resumo_lote
 from .relatorios import gerar_pdf_estoque, linha_pdf
 from .forms import VeiculoObsForm
-from . import laudo_ia
+from . import laudo_pdf
 
 
 def _form(request, form, titulo, voltar, fotos=False, geo=False):
@@ -203,13 +203,13 @@ def veiculo_avaliacao(request, pk):
 @login_required
 @require_POST
 def veiculo_laudo_ia(request, pk):
-    """Lê o laudo (PDF) com a IA e mostra o parecer e as sugestões. Não altera a avaliação: só ao salvar."""
+    """Lê o PDF do laudo e mostra o parecer (situação, observação e pontos para verificar). Não altera a avaliação."""
     v = get_object_or_404(Veiculo, pk=pk)
     _garantir_avaliacoes(v)
     erro = ""
     try:
-        laudo_ia.analisar_laudo(v)
-    except laudo_ia.LaudoError as ex:
+        laudo_pdf.analisar_laudo(v)
+    except laudo_pdf.LaudoError as ex:
         erro = str(ex)
     # Formulário ligado ao POST: as alterações ainda não salvas continuam na tela.
     formset = AvaliacaoFormSet(request.POST, instance=v, prefix="av",

@@ -136,3 +136,17 @@ class PdfCorIndigoTests(TestCase):
         bloco = html[html.index('title="Exportar PDF"') - 200: html.index('Exportar PDF</span>')]
         self.assertIn("hover:bg-indigo-600", bloco)
         self.assertNotIn("rose", bloco)
+
+
+class FichaAbreComoFragmentoTests(TestCase):
+    """Regressão: a ficha abria no modal com o menu lateral, porque faltava o bloco #modal-form-wrapper."""
+
+    def test_ficha_tem_o_bloco_do_modal(self):
+        from stok.models import Veiculo
+        self.client.force_login(get_user_model().objects.create_user("frag", password="x"))
+        v = Veiculo.objects.create(placa="FRG0001", modelo="Uno", valor_chamada=Decimal("1"))
+        html = self.client.get(reverse("stok:veiculo_detalhe", args=[v.pk])).content.decode()
+        self.assertIn('id="modal-form-wrapper"', html)
+        # O menu lateral (sidebar) fica fora do bloco: o modal insere só o conteúdo.
+        self.assertLess(html.index('id="sidebar"'), html.index('id="modal-form-wrapper"'))
+        self.assertLess(html.index('id="modal-form-wrapper"'), html.index("Identificação"))

@@ -1,0 +1,81 @@
+{% extends "accounts/shell.html" %}
+{% load humanize %}
+
+{% block content_shell %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold text-white tracking-tight">Painel</h1>
+      <p class="text-xs text-indigo-300">Números de hoje, {{ ind.hoje|date:"d/m/Y" }}, e do mês atual.</p>
+    </div>
+  </div>
+
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    {% if "clientes" in ind %}
+    <div class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4">
+      <p class="text-[10px] uppercase tracking-wider text-indigo-300">Clientes na base</p>
+      <p class="text-2xl font-bold text-white tabular-nums">{{ ind.clientes }}</p>
+    </div>
+    {% endif %}
+    {% if "veiculos_estoque" in ind %}
+    <div class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4">
+      <p class="text-[10px] uppercase tracking-wider text-indigo-300">Veículos no estoque</p>
+      <p class="text-2xl font-bold text-white tabular-nums">{{ ind.veiculos_estoque }}</p>
+      <p class="text-[11px] text-indigo-300">{{ ind.veiculos_entrantes }} entrantes hoje</p>
+    </div>
+    <div class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4">
+      <p class="text-[10px] uppercase tracking-wider text-indigo-300">Métrica válida</p>
+      {% if ind.metrica %}
+        <p class="text-sm font-semibold text-white">Pátio até {{ ind.metrica.limite_tp }} d: {{ ind.metrica.desconto_tp_curto|floatformat:2 }}%</p>
+        <p class="text-[11px] text-indigo-300">Pátio acima: {{ ind.metrica.desconto_tp_longo|floatformat:2 }}%</p>
+      {% else %}
+        <p class="text-sm font-semibold text-amber-300">Sem métrica</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  {% if "ligacoes_previstas" in ind %}
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 space-y-3">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Ligações e visitas de hoje</h2>
+      <div>
+        <div class="flex justify-between text-xs"><span class="text-indigo-200">Ligações</span><span class="text-white tabular-nums">{{ ind.ligacoes_realizadas }} de {{ ind.ligacoes_previstas }}</span></div>
+        <div class="mt-1 h-2 rounded-full bg-indigo-950"><div class="h-2 rounded-full bg-indigo-500" style="width: {{ ind.ligacoes_progresso }}%"></div></div>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs"><span class="text-indigo-200">Visitas</span><span class="text-white tabular-nums">{{ ind.visitas_realizadas }} de {{ ind.visitas_previstas }}</span></div>
+        <div class="mt-1 h-2 rounded-full bg-indigo-950"><div class="h-2 rounded-full bg-indigo-500" style="width: {{ ind.visitas_progresso }}%"></div></div>
+      </div>
+    </div>
+    <div class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 space-y-3">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Agendamentos de hoje</h2>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-indigo-950/70 rounded-lg p-3"><p class="text-[10px] text-indigo-300">Previstos</p><p class="text-lg font-bold text-white tabular-nums">{{ ind.agenda_previstos }}</p></div>
+        <div class="bg-indigo-950/70 rounded-lg p-3"><p class="text-[10px] text-indigo-300">Confirmados</p><p class="text-lg font-bold text-white tabular-nums">{{ ind.agenda_confirmados }}</p></div>
+        <div class="bg-indigo-950/70 rounded-lg p-3"><p class="text-[10px] text-indigo-300">Realizados</p><p class="text-lg font-bold text-white tabular-nums">{{ ind.agenda_realizados }}</p></div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if "vendas_realizadas" in ind %}
+  <section class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 space-y-4">
+    <h2 class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Vendas e faturamento do mês</h2>
+    <div>
+      <div class="flex justify-between text-xs"><span class="text-indigo-200">Vendas realizadas x objetivo</span><span class="text-white tabular-nums">{{ ind.vendas_realizadas }} de {{ ind.vendas_objetivo }}</span></div>
+      <div class="mt-1 h-2 rounded-full bg-indigo-950"><div class="h-2 rounded-full bg-emerald-500" style="width: {{ ind.vendas_progresso }}%"></div></div>
+    </div>
+    <div>
+      <div class="flex justify-between text-xs"><span class="text-indigo-200">Faturamento realizado x objetivo</span><span class="text-white tabular-nums">R$ {{ ind.faturamento_realizado|floatformat:2|intcomma }} de R$ {{ ind.faturamento_objetivo|floatformat:2|intcomma }}</span></div>
+      <div class="mt-1 h-2 rounded-full bg-indigo-950"><div class="h-2 rounded-full bg-emerald-500" style="width: {{ ind.faturamento_progresso }}%"></div></div>
+    </div>
+    {% if not ind.meta %}<p class="text-[11px] text-amber-300">Objetivo do mês não cadastrado. Cadastre na área administrativa.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if "clientes" not in ind and "veiculos_estoque" not in ind %}
+    <div class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-6 text-sm text-indigo-200">Nenhum app liberado para o seu usuário. Fale com o administrador.</div>
+  {% endif %}
+</div>
+{% endblock %}

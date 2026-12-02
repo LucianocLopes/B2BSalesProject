@@ -1,9 +1,0 @@
-{% extends "crm/base.html" %}{% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="m-0">Ligações a fazer</h4>
-<small class="text-muted">{{ total }} clientes ativos · máx. {{ max }} dias sem interação{% if metrica %} · métrica vigente de {{ metrica.data|date:"d/m" }}{% else %} · <b class="text-danger">sem métrica definida</b>{% endif %}</small></div>
-{% for e in fila %}
-<a href="{% url 'empresa_detalhe' e.pk %}" class="card card-body mb-2 text-decoration-none text-dark border-start border-4 {% if e.status_cadencia == 'vencido' %}border-danger{% else %}border-warning{% endif %}">
-<div class="d-flex justify-content-between"><strong>{{ e }}</strong><span class="badge {% if e.status_cadencia == 'vencido' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ e.dias_sem_contato }} dias</span></div>
-<small class="text-muted">{{ e.cidade }} · {{ e.telefone }}</small></a>
-{% empty %}<div class="alert alert-success">Nenhum cliente pendente. 🎉</div>{% endfor %}
-{% endblock %}

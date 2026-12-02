@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from core.models import Cliente
+from crm.models import Cliente
 from stok.lotes import aplicar_descontos, criar_proposta, montar_lote, parse_percentual
 from stok.models import EscalaQuantidade, ItemProposta, Marca, Metrica, Proposta, Veiculo
 

@@ -1,0 +1,6 @@
+{% extends "accounts/auth_base.html" %}
+{% block auth_conteudo %}
+  <h1 class="text-lg font-bold text-white">Senha alterada</h1>
+  <p class="text-sm text-indigo-200">Sua nova senha já funciona. Entre para continuar.</p>
+  <a href="{% url 'accounts:login' %}" class="block text-center py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition">Entrar</a>
+{% endblock %}

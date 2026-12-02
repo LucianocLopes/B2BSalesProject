@@ -1,7 +1,0 @@
-{% extends "crm/base.html" %}{% block content %}
-<div class="d-flex justify-content-between mb-3"><h4>Clientes</h4><a class="btn btn-primary" href="{% url 'empresa_nova' %}">+ Nova empresa</a></div>
-<form class="mb-3"><input name="q" value="{{ q }}" placeholder="Buscar nome, CNPJ, cidade..."></form>
-<div class="list-group">{% for e in empresas %}
-<a class="list-group-item d-flex justify-content-between" href="{% url 'empresa_detalhe' e.pk %}"><span>{{ e }}<br><small class="text-muted">{{ e.cidade }}</small></span>
-<span class="badge align-self-center {% if e.status_cadencia == 'vencido' %}text-bg-danger{% elif e.status_cadencia == 'ligar' %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ e.dias_sem_contato }}d</span></a>
-{% empty %}<div class="list-group-item">Nenhuma empresa.</div>{% endfor %}</div>{% endblock %}

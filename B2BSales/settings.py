@@ -63,8 +63,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize',
     #MY APPS
+    'accounts',
     'core',
     'stok',
+    'crm',
 ]
 
 MIDDLEWARE = [
@@ -89,6 +91,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'accounts.context_processors.navegacao',
             ],
         },
     },
@@ -174,3 +177,11 @@ from django.contrib.messages import constants as _m
 MESSAGE_TAGS = {_m.ERROR: "danger"}
 
 #CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "b2bsales"}}
+
+# Contas e acessos
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "accounts:dashboard"
+LOGOUT_REDIRECT_URL = "accounts:login"
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "B2B Sales <nao-responda@b2bsales.local>")
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24  # link de redefinição vale 24 horas

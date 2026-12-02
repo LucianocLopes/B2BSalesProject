@@ -1,0 +1,27 @@
+{% extends "accounts/auth_base.html" %}
+{% block auth_conteudo %}
+  <div>
+    <h1 class="text-lg font-bold text-white">Entrar</h1>
+    <p class="text-xs text-indigo-300">Use o e-mail do seu cadastro.</p>
+  </div>
+  {% if form.non_field_errors %}
+    <div role="alert" class="rounded-lg border border-rose-700 bg-rose-950/70 px-3 py-2 text-xs text-rose-100">{{ form.non_field_errors|join:" " }}</div>
+  {% endif %}
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="space-y-1.5">
+      <label for="{{ form.username.id_for_label }}" class="block text-xs font-medium text-indigo-200">E-mail</label>
+      {{ form.username }}
+    </div>
+    <div class="space-y-1.5">
+      <label for="{{ form.password.id_for_label }}" class="block text-xs font-medium text-indigo-200">Senha</label>
+      {{ form.password }}
+    </div>
+    <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Entrar</button>
+  </form>
+  <div class="flex justify-between text-xs">
+    <a href="{% url 'accounts:senha_esqueci' %}" class="text-indigo-300 hover:text-white hover:underline">Esqueci minha senha</a>
+    <a href="{% url 'accounts:cadastro' %}" class="text-indigo-300 hover:text-white hover:underline">Solicitar cadastro</a>
+  </div>
+{% endblock %}

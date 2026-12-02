@@ -10,14 +10,14 @@ class UrlsDoProjetoTests(SimpleTestCase):
         self.assertEqual(resolve("/admin/").app_name, "admin")
 
     def test_core_incluido_na_raiz(self):
-        self.assertEqual(resolve("/").namespace, "core")
+        self.assertEqual(resolve("/").namespace, "accounts")
 
 
 class RespostasHttpTests(TestCase):
     """Comportamento HTTP geral das rotas do projeto."""
 
     def test_url_inexistente_retorna_404(self):
-        for caminho in ("/nao-existe/", "/index", "/core/", "/login/"):
+        for caminho in ("/nao-existe/", "/index", "/login-antigo/"):
             with self.subTest(caminho=caminho):
                 self.assertEqual(self.client.get(caminho).status_code, 404)
 
