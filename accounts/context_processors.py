@@ -15,5 +15,6 @@ def navegacao(request):
     if "stok" in liberados:
         menu.append({"codigo": "stok", "nome": "Estoque", "url": "stok:estoque", "ns": "stok", "icone": "car"})
         menu.append({"codigo": "propostas", "nome": "Propostas", "url": "stok:propostas", "ns": "stok", "icone": "file"})
-    return {"menu_apps": menu, "nomes_apps": nomes, "perfil_usuario": perfil_de(usuario),
+    perfil = perfil_de(usuario)
+    return {"menu_apps": menu, "nomes_apps": nomes, "perfil_usuario": perfil, "paleta_usuario": perfil.paleta,
             "papel_usuario": "Administrador" if (usuario.is_staff or usuario.is_superuser) else "Usuário"}

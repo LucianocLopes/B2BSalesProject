@@ -23,3 +23,46 @@ Baseado na planilha "Controle de Prospecção B2B — Repasse de Veículos".
 - Lembretes de próxima ação e fila do dia.
 - Painel de propostas em aberto por cliente.
 - Modelos de mensagem (lista de lote, oferta sniper, reativação) para copiar com um clique.
+
+## Cadastro completo do cliente (versão atual)
+- **Dados da empresa:** CNPJ, razão social, nome fantasia, inscrição estadual, endereço completo (logradouro, número,
+  complemento, bairro, cidade, UF, CEP), telefone e e-mail.
+- **Sócios e representantes:** nome, papel (sócio, representante legal, procurador), CPF, RG e órgão expedidor,
+  endereço, e-mail e telefone. Marcações de **administrador** e **decisor de compra**. Incluir, editar e remover
+  pelo modal.
+- **Documentos:** cartão CNPJ, contrato social, CNH de sócio ou representante, autorização para retirada,
+  documento de pessoa autorizada e outros. Aceita PDF, JPG, PNG ou WEBP até 10 MB.
+- **Propostas e resultado:** todas as propostas do cliente, com resultado: **êxito** (aceita com faturamento),
+  **venda sem faturamento**, **sem êxito** (recusada ou cancelada) ou **em aberto**. Cada proposta tem faturamento
+  realizado e situação da entrega (não iniciada, parcial, entregue, não se aplica). O resultado é registrado pelo
+  modal "Registrar resultado" dentro da proposta.
+- **Painel:** o faturamento do mês é a soma do faturamento registrado nas propostas aceitas.
+
+## Pendente (próxima etapa)
+- Prospecção ativa: roteiros de perguntas por perfil de cliente, com o que deve ser levantado em cada contato.
+- Agendamentos de follow-up gerados automaticamente a partir da cadência de 7 dias.
+- Análise por IA do cliente: pontos a melhorar e próximos passos para fechar o negócio.
+- Tela única de CRM reunindo cadastro, relacionamento, propostas, prospecção e IA.
+
+## Cadastro em abas (versão Gemini, sobreposta ao cadastro atual)
+A ficha do cliente tem quatro abas, com a mesma lógica da proposta do Gemini:
+
+| Aba | Conteúdo |
+|---|---|
+| Dados básicos | CNPJ, razão social, nome fantasia, inscrição estadual, endereço completo, telefone e e-mail |
+| Decisores | Contatos que decidem a compra (`ContatoDecisor`), sem precisar ser sócios |
+| Administradores | Sócios e administradores legais: CPF, RG, data de nascimento, estado civil, participação (%), grau de influência e marcações |
+| Documentos | Cartão CNPJ, contrato social, alteração contratual, CNH de administrador, autorizações e outros, com vínculo opcional a um administrador |
+
+### Regras
+- **CNPJ:** validado pelos dígitos verificadores e único na base (não se repete entre clientes).
+  Se houver CNPJs repetidos antes da migração, ela para e lista os números para correção.
+- **CPF:** validado pelos dígitos verificadores.
+- **Inscrição estadual:** aceita o número (com pontuação) ou `ISENTO`.
+- **Participação:** a soma dos administradores não pode passar de 100%. Abaixo de 100%, a ficha mostra alerta.
+- **Grau de influência:** Baixo, Médio, Alto ou Crítico / decisivo (padrão: Médio).
+- **Documento:** pode haver vários do mesmo tipo (ex.: alterações contratuais ao longo do tempo).
+
+### Migrações
+- `crm/0007`: verifica CNPJ repetido, cria a unicidade, os campos de administrador, a tabela de decisores e o vínculo do documento.
+- `crm/0008`: torna participação e grau de influência opcionais, com valores padrão.

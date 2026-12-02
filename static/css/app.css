@@ -3,17 +3,17 @@
  */
 
 /* Abas (ex.: modal da métrica) */
-.aba-btn { color: rgb(199 210 254); }
-.aba-btn:hover { background: rgb(55 48 163 / 0.5); color: #fff; }
+.aba-btn { color: var(--pal-200); }
+.aba-btn:hover { background: color-mix(in srgb, var(--pal-800) 50%, transparent); color: #fff; }
 .aba-btn[aria-selected="true"] {
-  background: rgb(79 70 229);
+  background: var(--pal-600);
   color: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
 }
-.aba-btn:focus-visible { outline: 2px solid rgb(165 180 252); outline-offset: 2px; }
+.aba-btn:focus-visible { outline: 2px solid var(--pal-300); outline-offset: 2px; }
 
 /* Campos dos formulários de métrica */
-.campo-metrica:focus { outline: none; border-color: rgb(129 140 248); }
+.campo-metrica:focus { outline: none; border-color: var(--pal-400); }
 
 /* Mensagens rápidas (toasts) */
 .aviso-item { animation: aviso-entrar 0.2s ease-out; }
@@ -36,12 +36,12 @@
   opacity: 0.4;
   cursor: not-allowed;
   background: transparent;
-  color: rgb(129 140 248);
+  color: var(--pal-400);
 }
 .aba-btn:disabled:hover,
 .aba-btn.aba-bloqueada:hover {
   background: transparent;
-  color: rgb(129 140 248);
+  color: var(--pal-400);
 }
 
 /* Garante que elementos com o atributo hidden fiquem ocultos, mesmo com classes de display (ex.: flex) */

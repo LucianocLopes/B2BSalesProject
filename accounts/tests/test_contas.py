@@ -146,7 +146,8 @@ class MenuEAcessoTests(TestCase):
         self.client.force_login(usuario)
         r = self.client.get(reverse("accounts:dashboard"))
         self.assertContains(r, "B2B Sales")
-        self.assertContains(r, "Ana Souza")
+        self.assertContains(r, "Ana")
+        self.assertNotContains(r, "Souza")
         self.assertContains(r, 'data-open-modal="/contas/minha-conta/"')
 
 
@@ -171,13 +172,15 @@ class DashboardTests(TestCase):
         Metrica.criar_para(self.hoje)
         MetaMensal.objects.create(ano=self.hoje.year, mes=self.hoje.month, vendas_objetivo=10,
                                   faturamento_objetivo=Decimal("500000"))
-        proposta = Proposta.objects.create(status="aceita", cliente=self.cliente)
+        proposta = Proposta.objects.create(status="aceita", cliente=self.cliente, faturamento_realizado=Decimal("48500"))
         ItemProposta.objects.create(proposta=proposta, veiculo=self.v1, placa="DSH0001", descricao="Uno",
                                     valor_chamada=Decimal("50000"), desconto_tecnico=Decimal("0"),
                                     valor_tabela=Decimal("50000"), desconto_maximo=Decimal("3"),
                                     desconto_aplicado=Decimal("0"), preco_final=Decimal("48500"))
 
     def test_indicadores_de_clientes_agenda_e_ligacoes(self):
+        from accounts.models import ObjetivoDiario
+        ObjetivoDiario.objects.create(data=self.hoje, ligacoes=2, visitas=2, agendamentos=4)
         ind = self.client.get(reverse("accounts:dashboard")).context["ind"]
         self.assertEqual(ind["clientes"], 1)
         self.assertEqual((ind["ligacoes_previstas"], ind["ligacoes_realizadas"]), (2, 1))
@@ -263,3 +266,70 @@ class PainelCorrecoesTests(TestCase):
             r = self.client.get(url)
             self.assertContains(r, reverse("accounts:dashboard"))
             self.assertContains(r, "Voltar ao painel")
+
+
+class ModalDaContaTests(TestCase):
+    def setUp(self):
+        self.usuario = criar_usuario(staff=True)
+        self.client.force_login(self.usuario)
+
+    def test_modal_tem_as_tres_abas(self):
+        r = self.client.get(reverse("accounts:minha_conta"))
+        for aba in ("dados", "diario", "mensal"):
+            self.assertContains(r, f'data-aba="{aba}"')
+        self.assertContains(r, 'data-componente="abas"')
+
+    def test_admin_salva_objetivos_do_dia_e_do_mes(self):
+        from accounts.models import MetaMensal, ObjetivoDiario
+        self.client.post(reverse("accounts:minha_conta"), {"_form": "diario", "ligacoes": "40", "visitas": "3",
+                                                           "agendamentos": "5"})
+        self.assertEqual(ObjetivoDiario.objects.get(data=timezone.localdate()).ligacoes, 40)
+        hoje = timezone.localdate()
+        self.client.post(reverse("accounts:minha_conta"), {"_form": "mensal", "vendas_objetivo": "12",
+                                                           "faturamento_objetivo": "250000"})
+        meta = MetaMensal.objects.get(ano=hoje.year, mes=hoje.month)
+        self.assertEqual((meta.vendas_objetivo, meta.faturamento_objetivo), (12, Decimal("250000")))
+
+    def test_vendedor_nao_altera_objetivos(self):
+        from accounts.models import ObjetivoDiario
+        vendedor = criar_usuario("vend@empresa.com")
+        self.client.force_login(vendedor)
+        self.client.post(reverse("accounts:minha_conta"), {"_form": "diario", "ligacoes": "99", "visitas": "0",
+                                                           "agendamentos": "0"})
+        self.assertFalse(ObjetivoDiario.objects.filter(ligacoes=99).exists())
+
+    def test_dashboard_mostra_objetivo_do_dia(self):
+        from accounts.models import ObjetivoDiario
+        ObjetivoDiario.objects.create(data=timezone.localdate(), ligacoes=30, visitas=2, agendamentos=4)
+        ind = self.client.get(reverse("accounts:dashboard")).context["ind"]
+        self.assertEqual(ind["ligacoes_objetivo"], 30)
+
+
+class EntradaSemDiferenciarMaiusculasTests(TestCase):
+    """Regressão: o login por e-mail não encontrava a conta quando o texto tinha letras maiúsculas
+    ou quando o nome de usuário era diferente do e-mail (ex.: administrador criado pelo createsuperuser)."""
+
+    def setUp(self):
+        self.usuario = User.objects.create_user("ana.souza", email="ana@empresa.com", password=SENHA, is_active=True)
+        perfil_de(self.usuario).email_confirmado = True
+
+    def entrar(self, usuario, senha=SENHA):
+        return self.client.post(reverse("accounts:login"), {"username": usuario, "password": senha})
+
+    def test_email_com_maiusculas_entra(self):
+        r = self.entrar("Ana@Empresa.COM")
+        self.assertRedirects(r, reverse("accounts:dashboard"), fetch_redirect_response=False)
+
+    def test_nome_de_usuario_diferente_do_email_entra_pelo_email(self):
+        r = self.entrar("ana@empresa.com")
+        self.assertRedirects(r, reverse("accounts:dashboard"), fetch_redirect_response=False)
+
+    def test_senha_continua_diferenciando_maiusculas(self):
+        r = self.entrar("ana@empresa.com", SENHA.upper())
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_usuario_inexistente_recusa(self):
+        r = self.entrar("ninguem@empresa.com")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)

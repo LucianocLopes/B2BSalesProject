@@ -1,5 +1,5 @@
 {% load static %}<!doctype html>
-<html lang="pt-br" data-tema="{{ preferencias.tema|default:'sistema' }}" class="{% if preferencias.tema == 'escuro' %}dark{% endif %}">
+<html lang="pt-br" data-paleta="{{ paleta_usuario|default:'indigo' }}" data-tema="{{ preferencias.tema|default:'sistema' }}" class="{% if preferencias.tema == 'escuro' %}dark{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="{% static 'img/icons/apple-touch-icon.png' %}">
   <script src="{% static 'js/tema.js' %}"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="{% static 'css/paletas.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
@@ -37,5 +38,6 @@
   <script src="{% static 'js/componentes/selecao-lote.js' %}" defer></script>
   <script src="{% static 'js/componentes/metrica.js' %}" defer></script>
   <script src="{% static 'js/componentes/parecer-laudo.js' %}" defer></script>
+  <script src="{% static 'js/componentes/paleta.js' %}" defer></script>
 </body>
 </html>

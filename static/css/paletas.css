@@ -1,0 +1,121 @@
+/* Gerado por tools/gerar_paletas.py. Não edite à mão. */
+:root {
+  --pal-50: #eef2ff;
+  --pal-100: #e0e7ff;
+  --pal-200: #c7d2fe;
+  --pal-300: #a5b4fc;
+  --pal-400: #818cf8;
+  --pal-500: #6366f1;
+  --pal-600: #4f46e5;
+  --pal-700: #4338ca;
+  --pal-800: #3730a3;
+  --pal-900: #312e81;
+  --pal-950: #1e1b4b;
+  --color-indigo-50: var(--pal-50);
+  --color-indigo-100: var(--pal-100);
+  --color-indigo-200: var(--pal-200);
+  --color-indigo-300: var(--pal-300);
+  --color-indigo-400: var(--pal-400);
+  --color-indigo-500: var(--pal-500);
+  --color-indigo-600: var(--pal-600);
+  --color-indigo-700: var(--pal-700);
+  --color-indigo-800: var(--pal-800);
+  --color-indigo-900: var(--pal-900);
+  --color-indigo-950: var(--pal-950);
+}
+html[data-paleta="indigo"] {
+  --pal-50: #eef2ff;
+  --pal-100: #e0e7ff;
+  --pal-200: #c7d2fe;
+  --pal-300: #a5b4fc;
+  --pal-400: #818cf8;
+  --pal-500: #6366f1;
+  --pal-600: #4f46e5;
+  --pal-700: #4338ca;
+  --pal-800: #3730a3;
+  --pal-900: #312e81;
+  --pal-950: #1e1b4b;
+  --color-indigo-50: var(--pal-50);
+  --color-indigo-100: var(--pal-100);
+  --color-indigo-200: var(--pal-200);
+  --color-indigo-300: var(--pal-300);
+  --color-indigo-400: var(--pal-400);
+  --color-indigo-500: var(--pal-500);
+  --color-indigo-600: var(--pal-600);
+  --color-indigo-700: var(--pal-700);
+  --color-indigo-800: var(--pal-800);
+  --color-indigo-900: var(--pal-900);
+  --color-indigo-950: var(--pal-950);
+}
+html[data-paleta="azul_marinho"] {
+  --pal-50: #F5F0E1;
+  --pal-100: #dedbd0;
+  --pal-200: #babcb7;
+  --pal-300: #979c9e;
+  --pal-400: #747d85;
+  --pal-500: #d2b24c;
+  --pal-600: #C9A227;
+  --pal-700: #465364;
+  --pal-800: #2e3e53;
+  --pal-900: #1e3047;
+  --pal-950: #0B1F3A;
+  --color-indigo-50: var(--pal-50);
+  --color-indigo-100: var(--pal-100);
+  --color-indigo-200: var(--pal-200);
+  --color-indigo-300: var(--pal-300);
+  --color-indigo-400: var(--pal-400);
+  --color-indigo-500: var(--pal-500);
+  --color-indigo-600: var(--pal-600);
+  --color-indigo-700: var(--pal-700);
+  --color-indigo-800: var(--pal-800);
+  --color-indigo-900: var(--pal-900);
+  --color-indigo-950: var(--pal-950);
+}
+html[data-paleta="menta"] {
+  --pal-50: #191970;
+  --pal-100: #2b2f7c;
+  --pal-200: #464f8d;
+  --pal-300: #62709e;
+  --pal-400: #7d90af;
+  --pal-500: #cd6b72;
+  --pal-600: #FA8072;
+  --pal-700: #a2bcc6;
+  --pal-800: #b4d1d2;
+  --pal-900: #c0e1da;
+  --pal-950: #CFF2E3;
+  --color-indigo-50: var(--pal-50);
+  --color-indigo-100: var(--pal-100);
+  --color-indigo-200: var(--pal-200);
+  --color-indigo-300: var(--pal-300);
+  --color-indigo-400: var(--pal-400);
+  --color-indigo-500: var(--pal-500);
+  --color-indigo-600: var(--pal-600);
+  --color-indigo-700: var(--pal-700);
+  --color-indigo-800: var(--pal-800);
+  --color-indigo-900: var(--pal-900);
+  --color-indigo-950: var(--pal-950);
+}
+html[data-paleta="creme"] {
+  --pal-50: #556B2F;
+  --pal-100: #65773d;
+  --pal-200: #7d8953;
+  --pal-300: #959b69;
+  --pal-400: #aeac7e;
+  --pal-500: #a2582f;
+  --pal-600: #B5532F;
+  --pal-700: #cec49b;
+  --pal-800: #ded0a9;
+  --pal-900: #e9d8b3;
+  --pal-950: #F6E2BF;
+  --color-indigo-50: var(--pal-50);
+  --color-indigo-100: var(--pal-100);
+  --color-indigo-200: var(--pal-200);
+  --color-indigo-300: var(--pal-300);
+  --color-indigo-400: var(--pal-400);
+  --color-indigo-500: var(--pal-500);
+  --color-indigo-600: var(--pal-600);
+  --color-indigo-700: var(--pal-700);
+  --color-indigo-800: var(--pal-800);
+  --color-indigo-900: var(--pal-900);
+  --color-indigo-950: var(--pal-950);
+}

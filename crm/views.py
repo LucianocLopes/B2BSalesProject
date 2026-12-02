@@ -6,8 +6,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .cadencia import CADENCIA, proximo_passo
-from .forms import ClienteForm, InteracaoForm
-from .models import ETAPAS, Cliente
+from .forms import ClienteDocumentoForm, ClienteForm, ContatoDecisorForm, InteracaoForm, SocioForm
+from .models import ETAPAS, Cliente, ClienteDocumento, ContatoDecisor, Socio
 from .rotina import ROTINA, total_minutos
 
 
@@ -66,7 +66,51 @@ def detalhe(request, pk):
         "form": InteracaoForm(),
         "passo": proximo_passo(cliente.contatos_feitos),
         "cadencia_total": len(CADENCIA),
+        "socios": cliente.socios.all(),
+        "decisores": cliente.decisores.all(),
+        "participacao": _participacao(cliente),
+        "documentos": cliente.documentos.all(),
+        "propostas": _propostas_do_cliente(cliente),
     })
+
+
+def _participacao(cliente):
+    """Soma das participações dos administradores e o alerta: passou de 100% ou ficou abaixo."""
+    from decimal import Decimal
+    total = sum((s.porcentagem_empresa for s in cliente.socios.filter(administrador=True)), Decimal("0"))
+    if total > 100:
+        alerta, nivel = f"A soma das participações ({total}%) passa de 100%. Corrija os percentuais.", "erro"
+    elif total < 100 and cliente.socios.filter(administrador=True).exists():
+        alerta, nivel = f"A soma das participações é {total}%. Confira se faltam sócios ou administradores.", "aviso"
+    else:
+        alerta, nivel = "", "ok"
+    return {"total": total, "alerta": alerta, "nivel": nivel}
+
+
+def _propostas_do_cliente(cliente):
+    """Propostas do cliente com o resultado: venda (êxito), em aberto ou sem êxito, e totais."""
+    from stok.models import Proposta
+    propostas = []
+    for p in Proposta.objects.filter(cliente=cliente).order_by("-criada_em"):
+        if p.status == "aceita" and (p.faturamento_realizado or 0) > 0:
+            resultado = "exito"
+        elif p.status in ("recusada", "cancelada"):
+            resultado = "sem_exito"
+        elif p.status == "aceita":
+            resultado = "venda_andamento"
+        else:
+            resultado = "em_aberto"
+        propostas.append({"obj": p, "resultado": resultado})
+    return propostas
+
+
+def _resumo_propostas(propostas):
+    return {
+        "total": len(propostas),
+        "exito": sum(1 for p in propostas if p["resultado"] == "exito"),
+        "sem_exito": sum(1 for p in propostas if p["resultado"] == "sem_exito"),
+        "faturado": sum((p["obj"].faturamento_realizado or 0) for p in propostas),
+    }
 
 
 @acesso_app("crm")
@@ -99,3 +143,99 @@ def cadencia(request):
 @acesso_app("crm")
 def rotina(request):
     return render(request, "crm/rotina.html", {"blocos": ROTINA, "total": total_minutos()})
+
+
+def _fragmento(request, cliente, formulario, titulo, template="crm/fragmento_form.html"):
+    return render(request, template, {"cliente": cliente, "form": formulario, "titulo": titulo})
+
+
+@acesso_app("crm")
+def socio_novo(request, cliente_pk):
+    cliente = get_object_or_404(Cliente, pk=cliente_pk)
+    form = SocioForm(request.POST or None, cliente=cliente)
+    if request.method == "POST" and form.is_valid():
+        socio = form.save(commit=False)
+        socio.cliente = cliente
+        socio.save()
+        messages.success(request, f"{socio.nome} incluído em {cliente.nome}.")
+        return redirect("crm:detalhe", pk=cliente.pk)
+    return _fragmento(request, cliente, form, "Novo sócio / representante")
+
+
+@acesso_app("crm")
+def socio_editar(request, pk):
+    socio = get_object_or_404(Socio, pk=pk)
+    form = SocioForm(request.POST or None, instance=socio, cliente=socio.cliente)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Dados do sócio atualizados.")
+        return redirect("crm:detalhe", pk=socio.cliente_id)
+    return _fragmento(request, socio.cliente, form, f"Editar · {socio.nome}")
+
+
+@acesso_app("crm")
+@require_POST
+def socio_excluir(request, pk):
+    socio = get_object_or_404(Socio, pk=pk)
+    cliente_pk = socio.cliente_id
+    socio.delete()
+    messages.success(request, "Sócio removido.")
+    return redirect("crm:detalhe", pk=cliente_pk)
+
+
+@acesso_app("crm")
+def documento_novo(request, cliente_pk):
+    cliente = get_object_or_404(Cliente, pk=cliente_pk)
+    form = ClienteDocumentoForm(request.POST or None, request.FILES or None, cliente=cliente)
+    if request.method == "POST" and form.is_valid():
+        documento = form.save(commit=False)
+        documento.cliente = cliente
+        documento.save()
+        messages.success(request, "Documento anexado.")
+        return redirect("crm:detalhe", pk=cliente.pk)
+    return _fragmento(request, cliente, form, "Anexar documento", template="crm/fragmento_documento.html")
+
+
+@acesso_app("crm")
+@require_POST
+def documento_excluir(request, pk):
+    documento = get_object_or_404(ClienteDocumento, pk=pk)
+    cliente_pk = documento.cliente_id
+    documento.arquivo.delete(save=False)
+    documento.delete()
+    messages.success(request, "Documento removido.")
+    return redirect("crm:detalhe", pk=cliente_pk)
+
+
+@acesso_app("crm")
+def decisor_novo(request, cliente_pk):
+    cliente = get_object_or_404(Cliente, pk=cliente_pk)
+    form = ContatoDecisorForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        decisor = form.save(commit=False)
+        decisor.cliente = cliente
+        decisor.save()
+        messages.success(request, f"{decisor.nome} incluído como decisor.")
+        return redirect("crm:detalhe", pk=cliente.pk)
+    return _fragmento(request, cliente, form, "Novo contato decisor")
+
+
+@acesso_app("crm")
+def decisor_editar(request, pk):
+    decisor = get_object_or_404(ContatoDecisor, pk=pk)
+    form = ContatoDecisorForm(request.POST or None, instance=decisor)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Contato decisor atualizado.")
+        return redirect("crm:detalhe", pk=decisor.cliente_id)
+    return _fragmento(request, decisor.cliente, form, f"Editar · {decisor.nome}")
+
+
+@acesso_app("crm")
+@require_POST
+def decisor_excluir(request, pk):
+    decisor = get_object_or_404(ContatoDecisor, pk=pk)
+    cliente_pk = decisor.cliente_id
+    decisor.delete()
+    messages.success(request, "Contato decisor removido.")
+    return redirect("crm:detalhe", pk=cliente_pk)

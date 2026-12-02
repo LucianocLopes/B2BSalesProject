@@ -36,4 +36,13 @@
 - Não há classificação de risco: a análise diz o que causou a situação e os pontos relacionados. Erros de
   digitação ou interpretação pedem revistoria.
 - Não altera a avaliação. Requer o PDF com texto (laudo digitalizado não é lido).
+- **Obtenção do PDF, nesta ordem:**
+  1. arquivo enviado manualmente agora pela tela;
+  2. arquivo já guardado no veículo (análises anteriores, sem novo download);
+  3. download do link cadastrado, com cabeçalhos de navegador. Se der certo, o PDF é guardado no veículo.
+- **Falha do download** (403, erro do site, página que não é PDF, link sem https): a tela mostra o motivo e
+  libera o campo **Enviar PDF e analisar**. O arquivo enviado é validado (precisa ser PDF e ter até 15 MB),
+  guardado no veículo e analisado. Um novo envio substitui o arquivo anterior.
+- O veículo mostra de onde veio o laudo guardado (baixado do link ou enviado manualmente) e quando.
+- Arquivos ficam em `media/laudos/AAAA/MM/`.
 - Biblioteca: pypdf.

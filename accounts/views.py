@@ -104,10 +104,49 @@ def dashboard(request):
 
 @login_required
 def minha_conta(request):
-    perfil = perfil_de(request.user)
-    form = MinhaContaForm(request.POST or None, instance=perfil)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Dados atualizados.")
-        return redirect("accounts:minha_conta")
-    return render(request, "accounts/minha_conta.html", {"form": form, "perfil": perfil})
+    """Modal do usuário com abas: meus dados, objetivos diários e objetivo mensal.
+    Objetivos são editados só por administradores; os demais veem os valores."""
+    from datetime import date as _date
+    from django.utils import timezone as _tz
+    from .forms import MetaMensalForm, ObjetivoDiarioForm
+    from .models import MetaMensal, ObjetivoDiario
+
+    usuario = request.user
+    admin = usuario.is_staff or usuario.is_superuser
+    perfil = perfil_de(usuario)
+    hoje = _tz.localdate()
+    objetivo_dia, _ = ObjetivoDiario.objects.get_or_create(data=hoje)
+    meta_mes, _ = MetaMensal.objects.get_or_create(ano=hoje.year, mes=hoje.month)
+
+    form_dados = MinhaContaForm(instance=perfil)
+    form_diario = ObjetivoDiarioForm(instance=objetivo_dia)
+    form_mensal = MetaMensalForm(instance=meta_mes)
+    alvo = request.POST.get("_form", "dados") if request.method == "POST" else None
+
+    if request.method == "POST":
+        if alvo == "dados":
+            form_dados = MinhaContaForm(request.POST, instance=perfil)
+            if form_dados.is_valid():
+                form_dados.save()
+                messages.success(request, "Dados atualizados.")
+                return redirect("accounts:minha_conta")
+        elif alvo in ("diario", "mensal") and not admin:
+            messages.error(request, "Só administradores alteram objetivos.")
+            return redirect("accounts:minha_conta")
+        elif alvo == "diario":
+            form_diario = ObjetivoDiarioForm(request.POST, instance=objetivo_dia)
+            if form_diario.is_valid():
+                form_diario.save()
+                messages.success(request, "Objetivos do dia salvos.")
+                return redirect("accounts:minha_conta")
+        elif alvo == "mensal":
+            form_mensal = MetaMensalForm(request.POST, instance=meta_mes)
+            if form_mensal.is_valid():
+                form_mensal.save()
+                messages.success(request, "Objetivo do mês salvo.")
+                return redirect("accounts:minha_conta")
+
+    return render(request, "accounts/minha_conta.html", {
+        "perfil": perfil, "form_dados": form_dados, "form_diario": form_diario, "form_mensal": form_mensal,
+        "admin": admin, "hoje": hoje, "objetivo_dia": objetivo_dia, "meta_mes": meta_mes,
+    })

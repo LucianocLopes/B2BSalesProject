@@ -185,3 +185,10 @@ LOGOUT_REDIRECT_URL = "accounts:login"
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "B2B Sales <nao-responda@b2bsales.local>")
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24  # link de redefinição vale 24 horas
+
+
+# Entrada com e-mail ou usuário, sem diferenciar maiúsculas e minúsculas (a senha continua diferenciando).
+AUTHENTICATION_BACKENDS = [
+    "accounts.backends.EmailOuUsuarioBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]

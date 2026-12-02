@@ -1,37 +1,116 @@
 {% extends "accounts/shell.html" %}
+{% load accounts_tags %}
 
 {% block titulo_pagina %}Minha conta{% endblock %}
 
 {% block content_shell %}
-<div id="modal-form-wrapper" class="max-w-2xl space-y-5">
+<div id="modal-form-wrapper" data-componente="abas" class="max-w-2xl space-y-4">
   <div class="flex items-start justify-between gap-3">
     <div>
-      <h1 class="text-lg font-bold text-white tracking-tight">Minha conta</h1>
-      <p class="text-xs text-indigo-300">Dados de contato e apps liberados para você.</p>
+      <h1 class="text-lg font-bold text-white tracking-tight">Olá, {{ user|primeiro_nome }}</h1>
+      <p class="text-xs text-indigo-300">{{ papel_usuario }} · {{ user.email }}</p>
     </div>
     <button type="button" data-fechar-modal class="text-indigo-400 hover:text-white transition" aria-label="Fechar">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
   </div>
-  <section class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 space-y-2 text-xs">
-    <p><span class="text-indigo-300">E-mail (login):</span> <span class="text-white">{{ user.email }}</span></p>
-    <p><span class="text-indigo-300">E-mail confirmado:</span> <span class="text-white">{% if perfil.email_confirmado %}sim{% else %}não{% endif %}</span></p>
-    <p><span class="text-indigo-300">Papel:</span> <span class="text-white">{{ papel_usuario }}</span></p>
-    <p><span class="text-indigo-300">Apps liberados:</span>
-      <span class="text-white">{% for item in menu_apps %}{% if item.codigo == 'crm' or item.codigo == 'stok' %}{{ item.nome }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</span></p>
+
+  <div role="tablist" aria-label="Seções da conta" class="flex flex-wrap gap-1 p-1 bg-indigo-950/60 border border-indigo-800 rounded-xl">
+    <button type="button" role="tab" data-aba="dados" aria-selected="true" class="aba-btn px-3 py-1.5 text-xs font-medium rounded-lg">Meus dados</button>
+    <button type="button" role="tab" data-aba="diario" aria-selected="false" class="aba-btn px-3 py-1.5 text-xs font-medium rounded-lg">Objetivos diários</button>
+    <button type="button" role="tab" data-aba="mensal" aria-selected="false" class="aba-btn px-3 py-1.5 text-xs font-medium rounded-lg">Objetivo mensal</button>
+  </div>
+
+  <!-- Meus dados -->
+  <section data-painel="dados" role="tabpanel" class="space-y-4">
+    <div class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 space-y-1 text-xs">
+      <p><span class="text-indigo-300">E-mail (login):</span> <span class="text-white">{{ user.email }}</span></p>
+      <p><span class="text-indigo-300">E-mail confirmado:</span> <span class="text-white">{% if perfil.email_confirmado %}sim{% else %}não{% endif %}</span></p>
+      <p><span class="text-indigo-300">Apps liberados:</span> <span class="text-white">{% for item in menu_apps %}{% if item.codigo == 'crm' or item.codigo == 'stok' %}{{ item.nome }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</span></p>
+    </div>
+    <form method="post" action="{% url 'accounts:minha_conta' %}" class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="_form" value="dados">
+      {% for campo in form_dados %}
+        {% if campo.name == "paleta" %}
+        <fieldset data-componente="paleta" class="space-y-2">
+          <legend class="block text-xs font-medium text-indigo-200 mb-1">{{ campo.label }}</legend>
+          <p class="text-[11px] text-indigo-400">A troca aparece na hora. Clique em Salvar dados para mantê-la.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {% for radio in campo %}
+            <label class="flex items-center gap-3 p-2.5 rounded-lg border border-indigo-700 bg-indigo-950/60 cursor-pointer hover:border-indigo-400 has-[:checked]:border-indigo-300 has-[:checked]:bg-indigo-800/60 text-xs text-indigo-100">
+              {{ radio.tag }}
+              <span>{{ radio.choice_label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% else %}
+        <div class="space-y-1.5">
+          <label for="{{ campo.id_for_label }}" class="block text-xs font-medium text-indigo-200">{{ campo.label }}</label>
+          {{ campo }}
+        </div>
+        {% endif %}
+      {% endfor %}
+      <div class="flex justify-end">
+        <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition">Salvar dados</button>
+      </div>
+    </form>
   </section>
-  <form method="post" action="{% url 'accounts:minha_conta' %}" class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 space-y-4">
-    {% csrf_token %}
-    {% for campo in form %}
+
+  <!-- Objetivos diários -->
+  <section data-painel="diario" role="tabpanel" hidden class="space-y-4">
+    <p class="text-xs text-indigo-300">Metas do dia {{ hoje|date:"d/m/Y" }}: ligações, visitas e agendamentos que a equipe precisa cumprir.</p>
+    {% if admin %}
+    <form method="post" action="{% url 'accounts:minha_conta' %}" class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="_form" value="diario">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {% for campo in form_diario %}
+        <div class="space-y-1.5">
+          <label for="{{ campo.id_for_label }}" class="block text-xs font-medium text-indigo-200">{{ campo.label }}</label>
+          {{ campo }}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="flex justify-end">
+        <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition">Salvar objetivos do dia</button>
+      </div>
+    </form>
+    {% else %}
+    <div class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 grid grid-cols-3 gap-3 text-center text-xs">
+      <div><p class="text-indigo-300">Ligações</p><p class="text-lg font-bold text-white tabular-nums">{{ objetivo_dia.ligacoes }}</p></div>
+      <div><p class="text-indigo-300">Visitas</p><p class="text-lg font-bold text-white tabular-nums">{{ objetivo_dia.visitas }}</p></div>
+      <div><p class="text-indigo-300">Agendamentos</p><p class="text-lg font-bold text-white tabular-nums">{{ objetivo_dia.agendamentos }}</p></div>
+    </div>
+    <p class="text-[11px] text-indigo-400">Somente administradores alteram estes objetivos.</p>
+    {% endif %}
+  </section>
+
+  <!-- Objetivo mensal -->
+  <section data-painel="mensal" role="tabpanel" hidden class="space-y-4">
+    <p class="text-xs text-indigo-300">Objetivo de vendas e faturamento de {{ meta_mes.mes|stringformat:"02d" }}/{{ meta_mes.ano }}.</p>
+    {% if admin %}
+    <form method="post" action="{% url 'accounts:minha_conta' %}" class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="_form" value="mensal">
+      {% for campo in form_mensal %}
       <div class="space-y-1.5">
         <label for="{{ campo.id_for_label }}" class="block text-xs font-medium text-indigo-200">{{ campo.label }}</label>
         {{ campo }}
       </div>
-    {% endfor %}
-    <div class="flex justify-end gap-2">
-      <button type="button" data-fechar-modal class="px-4 py-2 text-xs font-medium text-indigo-300 hover:text-white transition">Fechar</button>
-      <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition">Salvar</button>
+      {% endfor %}
+      <div class="flex justify-end">
+        <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition">Salvar objetivo do mês</button>
+      </div>
+    </form>
+    {% else %}
+    <div class="bg-indigo-900/60 border border-indigo-800 rounded-xl p-4 grid grid-cols-2 gap-3 text-center text-xs">
+      <div><p class="text-indigo-300">Vendas no mês</p><p class="text-lg font-bold text-white tabular-nums">{{ meta_mes.vendas_objetivo }}</p></div>
+      <div><p class="text-indigo-300">Faturamento no mês</p><p class="text-lg font-bold text-white tabular-nums">R$ {{ meta_mes.faturamento_objetivo|floatformat:2 }}</p></div>
     </div>
-  </form>
+    <p class="text-[11px] text-indigo-400">Somente administradores alteram estes objetivos.</p>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

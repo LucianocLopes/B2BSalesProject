@@ -1,13 +1,17 @@
 {% extends "stok/index.html" %}
+{% load accounts_tags %}
 {% load humanize %}
 {% block title %}Proposta #{{ p.pk }}{% endblock %}
 
 {% block content_stok %}
+<div class="flex justify-end mb-3">
+  <a href="{% url 'stok:proposta_resultado' p.pk %}" data-open-modal="{% url 'stok:proposta_resultado' p.pk %}" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg">Registrar resultado (venda, faturamento, entrega)</a>
+</div>
 <div class="space-y-4">
   <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-indigo-800">
     <div class="space-y-1">
       <h4 class="text-base font-bold text-white tracking-tight">Proposta #{{ p.pk }}</h4>
-      <p class="text-xs text-indigo-300">{{ p.criada_em|date:"d/m/Y H:i" }}{% if p.criada_por %} · por {{ p.criada_por.get_username }}{% endif %}</p>
+      <p class="text-xs text-indigo-300">{{ p.criada_em|date:"d/m/Y H:i" }}{% if p.criada_por %} · por {{ p.criada_por|primeiro_nome }}{% endif %}</p>
     </div>
     <a href="{% url 'stok:propostas' %}" class="text-xs font-medium text-indigo-300 hover:text-white hover:underline">‹ Propostas</a>
   </div>

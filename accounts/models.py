@@ -8,6 +8,13 @@ APPS_LIBERAVEIS = [
     ("crm", "CRM de clientes"),
     ("stok", "Estoque e precificação"),
 ]
+# Paletas de cores que o usuário pode escolher. O código é usado em static/css/paletas.css.
+PALETAS = [
+    ("indigo", "Índigo (padrão)"),
+    ("azul_marinho", "Azul marinho, marfim e ouro antigo"),
+    ("menta", "Menta pálida, azul meia-noite e coral salmão"),
+    ("creme", "Creme quente, oliva profundo e laranja tijolo"),
+]
 # Liberações padrão de quem se cadastra. Administrador libera ou retira na área de contas.
 APPS_PADRAO_NOVO_USUARIO = ["crm", "stok"]
 
@@ -20,6 +27,7 @@ class PerfilUsuario(models.Model):
     cargo = models.CharField(max_length=80, blank=True)
     apps_liberados = models.JSONField("Apps liberados", default=list, blank=True)
     email_confirmado = models.BooleanField(default=False)
+    paleta = models.CharField("Paleta de cores", max_length=20, choices=PALETAS, default="indigo")
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -47,3 +55,20 @@ class MetaMensal(models.Model):
 
     def __str__(self):
         return f"Meta {self.mes:02d}/{self.ano}"
+
+
+class ObjetivoDiario(models.Model):
+    """Metas de ligações, visitas e agendamentos de um dia. Usadas como objetivo no painel."""
+
+    data = models.DateField(unique=True)
+    ligacoes = models.PositiveIntegerField("Ligações", default=0)
+    visitas = models.PositiveIntegerField("Visitas", default=0)
+    agendamentos = models.PositiveIntegerField("Agendamentos", default=0)
+
+    class Meta:
+        ordering = ["-data"]
+        verbose_name = "objetivo diário"
+        verbose_name_plural = "objetivos diários"
+
+    def __str__(self):
+        return f"Objetivo de {self.data:%d/%m/%Y}"

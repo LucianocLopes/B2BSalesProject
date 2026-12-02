@@ -141,3 +141,30 @@ class MidiaForm(forms.ModelForm):
         fields = ["tipo", "arquivo", "legenda"]
         labels = {"legenda": "Legenda (opcional)"}
         widgets = {"arquivo": forms.ClearableFileInput(attrs={"accept": "image/*,video/*", "capture": "environment"})}
+
+
+class ResultadoPropostaForm(forms.ModelForm):
+    """Resultado da proposta: venda (status), faturamento realizado e situação da entrega."""
+
+    faturamento_realizado = DecimalBRField(max_digits=14, decimal_places=2, required=False,
+                                           label="Faturamento realizado (R$)")
+
+    class Meta:
+        from .models import Proposta
+        model = Proposta
+        fields = ["status", "faturamento_realizado", "entrega_status"]
+        labels = {"status": "Situação da proposta", "faturamento_realizado": "Faturamento realizado (R$)",
+                  "entrega_status": "Entrega do veículo"}
+        widgets = {"status": forms.Select(), "entrega_status": forms.Select()}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo in self.fields.values():
+            campo.widget.attrs.setdefault("class", "w-full px-3 py-2 text-xs text-white bg-indigo-950 border border-indigo-600 rounded-lg focus:outline-none focus:border-indigo-300")
+        self.fields["faturamento_realizado"].required = False
+
+    def clean(self):
+        dados = super().clean()
+        if dados.get("status") == "aceita" and not dados.get("faturamento_realizado"):
+            self.add_error("faturamento_realizado", "Informe o faturamento realizado para propostas aceitas.")
+        return dados

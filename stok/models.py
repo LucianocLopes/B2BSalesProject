@@ -175,6 +175,11 @@ class Proposta(models.Model):
     metrica = models.ForeignKey(Metrica, null=True, blank=True, on_delete=models.PROTECT, related_name="propostas",
                                 help_text="Métrica vigente na data da proposta; guardada para o histórico.")
     status = models.CharField(max_length=12, choices=STATUS, default="rascunho")
+    faturamento_realizado = models.DecimalField("Faturamento realizado (R$)", max_digits=14, decimal_places=2,
+                                                null=True, blank=True)
+    entrega_status = models.CharField("Entrega", max_length=16, default="nao_iniciada", choices=[
+        ("nao_iniciada", "Não iniciada"), ("parcial", "Parcial"), ("entregue", "Entregue"),
+        ("nao_aplicavel", "Não se aplica")])
     criada_em = models.DateTimeField(default=timezone.now)
     validade = models.DateField("Válida até", null=True, blank=True)
     forma_pagamento = models.CharField(max_length=60, blank=True)
@@ -336,3 +341,18 @@ class ParecerLaudo(models.Model):
 
     def __str__(self):
         return f"Parecer de {self.veiculo.placa} em {self.criado_em:%d/%m/%Y}"
+
+
+class LaudoArquivo(models.Model):
+    """PDF do laudo guardado no veículo. Vem do download do link ou de envio manual; as análises usam este arquivo."""
+
+    ORIGENS = [("download", "Baixado do link"), ("upload", "Enviado manualmente")]
+    veiculo = models.OneToOneField("Veiculo", on_delete=models.CASCADE, related_name="laudo_arquivo")
+    arquivo = models.FileField(upload_to="laudos/%Y/%m/")
+    origem = models.CharField(max_length=10, choices=ORIGENS)
+    url = models.URLField(max_length=500, blank=True)
+    tamanho = models.PositiveIntegerField(default=0)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Laudo de {self.veiculo.placa} ({self.get_origem_display()})"

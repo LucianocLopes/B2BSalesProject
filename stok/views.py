@@ -13,7 +13,7 @@ from django.db.models import Case, DecimalField, ExpressionWrapper, F, FloatFiel
 from django.db.models.functions import Cast
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
-from .forms import (ImportForm, MetricaForm, EscalaFormSet, FaixaFormSet, PropostaForm,
+from .forms import (ImportForm, MetricaForm, EscalaFormSet, FaixaFormSet, PropostaForm, ResultadoPropostaForm,
                     AvaliacaoFormSet, MidiaForm)
 from . import lotes
 from .models import AvaliacaoItem, ItemAvaliacao, MidiaVeiculo, Proposta
@@ -200,22 +200,42 @@ def veiculo_avaliacao(request, pk):
         "v": v, "formset": formset, "parecer": v.pareceres.first(), "erro_ia": ""})
 
 
-@login_required
-@require_POST
-def veiculo_laudo_ia(request, pk):
-    """Lê o PDF do laudo e mostra o parecer (situação, observação e pontos para verificar). Não altera a avaliação."""
-    v = get_object_or_404(Veiculo, pk=pk)
-    _garantir_avaliacoes(v)
-    erro = ""
-    try:
-        laudo_pdf.analisar_laudo(v)
-    except laudo_pdf.LaudoError as ex:
-        erro = str(ex)
-    # Formulário ligado ao POST: as alterações ainda não salvas continuam na tela.
+def _tela_laudo(request, v, erro="", precisa_upload=False):
+    """Avaliação com o resultado do laudo. O formulário fica ligado ao POST: alterações não salvas continuam."""
     formset = AvaliacaoFormSet(request.POST, instance=v, prefix="av",
                                queryset=v.avaliacoes.select_related("item"))
     return render(request, "stok/avaliacao_form.html", {
-        "v": v, "formset": formset, "parecer": v.pareceres.first(), "erro_ia": erro})
+        "v": v, "formset": formset, "parecer": v.pareceres.first(),
+        "erro_ia": erro, "precisa_upload": precisa_upload})
+
+
+@login_required
+@require_POST
+def veiculo_laudo_ia(request, pk):
+    """Baixa (ou usa o PDF guardado) e analisa o laudo. Se o download falhar, libera o envio manual."""
+    v = get_object_or_404(Veiculo, pk=pk)
+    _garantir_avaliacoes(v)
+    try:
+        laudo_pdf.analisar_laudo(v)
+        return _tela_laudo(request, v)
+    except laudo_pdf.LaudoError as ex:
+        return _tela_laudo(request, v, erro=str(ex), precisa_upload=ex.precisa_upload)
+
+
+@login_required
+@require_POST
+def veiculo_laudo_upload(request, pk):
+    """Recebe o PDF enviado manualmente, guarda no veículo e analisa."""
+    v = get_object_or_404(Veiculo, pk=pk)
+    _garantir_avaliacoes(v)
+    arquivo = request.FILES.get("laudo_pdf")
+    if not arquivo:
+        return _tela_laudo(request, v, erro="Escolha o arquivo PDF do laudo.", precisa_upload=True)
+    try:
+        laudo_pdf.analisar_laudo(v, pdf_enviado=arquivo.read())
+        return _tela_laudo(request, v)
+    except laudo_pdf.LaudoError as ex:
+        return _tela_laudo(request, v, erro=str(ex), precisa_upload=ex.precisa_upload)
 
 
 @login_required
@@ -426,3 +446,15 @@ def proposta_detalhe(request, pk):
         return redirect("stok:proposta_detalhe", pk=proposta.pk)
     return render(request, "stok/proposta_detalhe.html", {
         "p": proposta, "itens": proposta.itens.all(), "status_opcoes": Proposta.STATUS})
+
+
+@login_required
+def proposta_resultado(request, pk):
+    """Registra o resultado da proposta (venda, faturamento e entrega). Abre em modal."""
+    proposta = get_object_or_404(Proposta.objects.select_related("cliente"), pk=pk)
+    form = ResultadoPropostaForm(request.POST or None, instance=proposta)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Resultado da proposta registrado.")
+        return redirect("stok:proposta_detalhe", pk=proposta.pk)
+    return render(request, "stok/proposta_resultado.html", {"p": proposta, "form": form})

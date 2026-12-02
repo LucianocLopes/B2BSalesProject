@@ -123,7 +123,13 @@
     var doc = new DOMParser().parseFromString(html, "text/html");
     // Insere o próprio bloco (com seus data-*), não só o interior: os componentes dependem dos atributos da raiz.
     var bloco = doc.getElementById("modal-form-wrapper");
-    conteudo.innerHTML = bloco ? bloco.outerHTML : doc.body.innerHTML;
+    if (!bloco) {
+      // Resposta sem o bloco do modal (página inteira ou redirecionamento): não exibir o layout dentro do modal.
+      conteudo.innerHTML = '<div class="space-y-4"><p class="text-xs text-rose-300">Não foi possível exibir o conteúdo aqui. Tente novamente.</p>' +
+        '<button type="button" data-fechar-modal class="px-3 py-1.5 text-xs bg-indigo-800 rounded-lg">Fechar</button></div>';
+      return;
+    }
+    conteudo.innerHTML = bloco.outerHTML;
     inicializar(conteudo);
   }
 
@@ -164,7 +170,8 @@
     var textoOriginal = botao ? botao.textContent : "";
     var texto = (botao && botao.getAttribute("data-texto")) || "Salvando…";
     // O botão acionado pode trocar o destino (formaction), ex.: "Analisar laudo com IA".
-    var destino = (botao && botao.getAttribute("formaction")) || form.action || window.location.href;
+    var destino = (botao && (botao.getAttribute("data-enviar-para") || botao.getAttribute("formaction")))
+      || form.action || window.location.href;
     if (botao) { botao.disabled = true; botao.textContent = texto; }
     try {
       var r = await requisicao(destino, {
@@ -223,6 +230,14 @@
 
   document.addEventListener("click", function (evento) {
     var alvo = evento.target;
+
+    var envio = alvo.closest && alvo.closest("[data-enviar-para]");
+    if (envio && envio.closest("#app-modal-content")) {
+      evento.preventDefault();
+      var formulario = envio.form || envio.closest("form");
+      if (formulario) enviarFormularioDoModal(formulario, envio);
+      return;
+    }
 
     var abrir = alvo.closest("[data-open-modal]");
     if (abrir && !(evento.ctrlKey || evento.metaKey || evento.shiftKey)) {
