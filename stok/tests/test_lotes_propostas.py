@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from crm.models import Cliente
+from core.models import Cliente
 from stok.lotes import aplicar_descontos, criar_proposta, montar_lote, parse_percentual
 from stok.models import EscalaQuantidade, ItemProposta, Marca, Metrica, Proposta, Veiculo
 
@@ -18,20 +18,9 @@ def veiculo(placa, tp=45, chamada="50000", dt="0", fipe="60000", modelo="Strada"
 
 
 def metrica_do_dia(curto="3", longo="3"):
-    hoje = timezone.localdate()
-    Metrica.objects.filter(data=hoje).delete()
-    m = Metrica.objects.create(
-        data=hoje,
-        limite_tp=30,
-        desconto_tp_curto=Decimal(curto),
-        desconto_tp_longo=Decimal(longo),
-        escalonado_para_todos=False,
-    )
-    EscalaQuantidade.objects.bulk_create([
-        EscalaQuantidade(metrica=m, qtd_minima=1, acrescimo=Decimal("0")),
-        EscalaQuantidade(metrica=m, qtd_minima=2, acrescimo=Decimal("1")),
-        EscalaQuantidade(metrica=m, qtd_minima=3, acrescimo=Decimal("2")),
-    ])
+    m = Metrica.criar_para(timezone.localdate())
+    m.desconto_tp_curto, m.desconto_tp_longo = Decimal(curto), Decimal(longo)
+    m.save()
     return m
 
 

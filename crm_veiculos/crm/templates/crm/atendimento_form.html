@@ -1,0 +1,9 @@
+{% extends "crm/base.html" %}{% block content %}
+<h4 class="mb-0">{{ roteiro }}</h4><small class="text-muted">{{ empresa }} · {{ roteiro.get_canal_display }}</small>
+{% if roteiro.objetivo %}<div class="alert alert-info mt-2 mb-2"><b>Objetivo:</b> {{ roteiro.objetivo }}</div>{% endif %}
+{% if roteiro.abertura %}<div class="card card-body mb-3"><b>1. Abertura</b><span class="small">{{ roteiro.abertura|linebreaksbr }}</span></div>{% endif %}
+<form method="post" class="card card-body">{% csrf_token %}<b class="mb-2">2. Perguntas</b>
+{{ form.as_div }}
+{% if roteiro.encerramento %}<div class="bg-light p-2 rounded"><b>3. Encerramento</b><br><span class="small">{{ roteiro.encerramento|linebreaksbr }}</span></div>{% endif %}
+<div class="mt-3"><button class="btn btn-primary">Concluir roteiro</button> <a class="btn btn-link" href="{% url 'empresa_detalhe' empresa.pk %}">Cancelar</a></div></form>
+{% endblock %}

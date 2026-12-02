@@ -25,15 +25,14 @@
 - Mostra a nota, a avaliação por item e as fotos/vídeos, além dos dados do cadastro.
 - Avaliação e envio de mídia abrem no modal; ao concluir, a ficha é atualizada.
 
-## Análise do laudo (PDF)
-- O botão **Analisar laudo** na avaliação lê o PDF do link do laudo e gera o parecer, sem IA.
-- O parecer traz: a situação geral (aprovado, aprovado com apontamentos ou não conforme), a observação do
-  vistoriador (ou "sem observações descritas"), os pontos para verificar e a situação dos pneus.
-- Pontos para verificar: itens críticos (ex.: estrutura amassada, corrosão, reparos, restrição no CRLV) e de
-  atenção não estéticos. Avarias estéticas leves (até 10 cm) aparecem como contagem.
-- Pneus: bom (em boas condições, TWI ≥ 1,6 mm), regular (desgaste sem TWI abaixo de 1,6 mm), ruim
-  (TWI < 1,6 mm, desgastado ou danificado) ou ausente. O estepe entra na mesma frase.
-- Não há classificação de risco: a análise diz o que causou a situação e os pontos relacionados. Erros de
-  digitação ou interpretação pedem revistoria.
-- Não altera a avaliação. Requer o PDF com texto (laudo digitalizado não é lido).
-- Biblioteca: pypdf.
+## Análise do laudo pela IA
+- Na avaliação do veículo, o botão **Analisar laudo com IA** lê o PDF do link do laudo e devolve um parecer,
+  sugestões de aspecto e observações por item, notas de atenção e uma nota sugerida.
+- O PDF é enviado diretamente à IA, então laudos digitalizados também funcionam.
+- **As sugestões não são aplicadas sozinhas.** O botão *Aplicar sugestões no formulário* só preenche os campos;
+  a avaliação só é gravada ao clicar em *Salvar e recalcular nota*. A nota oficial continua sendo recalculada pelas regras.
+- Alterações que ainda não foram salvas continuam na tela ao analisar.
+- Segurança: o link precisa ser HTTPS, o download tem tempo limite de 20 s e tamanho máximo de 15 MB,
+  e o conteúdo precisa ser um PDF.
+- Sem `ANTHROPIC_API_KEY`, a análise mostra uma mensagem clara e nada é gravado.
+- O parecer fica guardado no veículo (histórico) e o mais recente aparece na ficha.

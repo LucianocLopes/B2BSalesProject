@@ -11,10 +11,7 @@ from django.utils import timezone
 class DetalheVeiculoTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_user("vend", password="x"))
-        laudo, _ = StatusLaudo.objects.get_or_create(
-            codigo="aprovado",
-            defaults={"descricao": "Aprovado", "cor_hex": "00B050", "ordem": 1},
-        )
+        laudo = StatusLaudo.objects.create(codigo="aprovado", descricao="Aprovado", cor_hex="00B050", ordem=1)
         self.v = Veiculo.objects.create(
             placa="ABC1D23", marca=Marca.objects.create(nome="Fiat"), modelo="Strada", cor="Branca",
             categoria=Categoria.objects.create(nome="Utilitário"), loja=Loja.objects.create(nome="Loja Centro"),
@@ -38,13 +35,10 @@ class DetalheVeiculoTests(TestCase):
             self.assertNotContains(r, proibido)
 
     def test_nao_calcula_limite_mesmo_com_metrica_vigente(self):
-        Metrica.objects.update_or_create(
-            data=timezone.localdate(),
-            defaults={"desconto_tp_longo": Decimal("5")},
-        )
+        Metrica.objects.create(data=timezone.localdate(), desconto_tp_longo=Decimal("5"))
         r = self.client.get(self.url)
         self.assertNotContains(r, "Limite Desconto")
-        self.assertFalse(any("limite" in contexto for contexto in r.context))
+        self.assertNotIn("limite", r.context)
 
     def test_sem_laudo_e_sem_link(self):
         self.v.laudo = None
@@ -76,8 +70,7 @@ class MargemNaListaTests(TestCase):
     def test_filtro_de_margem_percentual_usa_o_valor_exato(self):
         r = self.client.get(reverse("stok:estoque"), {"margem_min": "16.5"})
         placas = [v.placa for v in r.context["page"]]
-        self.assertIn("MRG0001", placas)
-        self.assertNotIn("MRG0002", placas)
+        self.assertEqual(placas, ["MRG0001"])
 
     def test_veiculo_sem_fipe_nao_tem_margem(self):
         r = self.client.get(reverse("stok:estoque"), {"modelo": "Gol"})

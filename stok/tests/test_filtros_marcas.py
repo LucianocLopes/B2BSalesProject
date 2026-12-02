@@ -34,10 +34,7 @@ class FiltrosMarcasLojasTests(TestCase):
         self.assertEqual(self.placas(marca=[self.fiat.pk, self.vw.pk], loja=[self.norte.pk]), ["FLT0001"])
 
     def test_filtro_por_cor_foi_removido(self):
-        r = self.client.get(reverse("stok:estoque"), {"cor": "Prata"})
-        placas = [v.placa for v in r.context["page"].paginator.object_list]
-        for placa in ("FLT0001", "FLT0002", "FLT0003"):
-            self.assertIn(placa, placas)
+        self.assertEqual(self.placas(cor="Prata"), ["FLT0001", "FLT0002", "FLT0003"])  # parâmetro ignorado
         self.assertNotContains(self.client.get(reverse("stok:estoque")), 'name="cor"')
 
     def test_tela_usa_os_nomes_marcas_e_lojas(self):

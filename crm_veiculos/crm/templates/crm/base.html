@@ -1,0 +1,95 @@
+{% load static %}<!doctype html>
+<html lang="pt-br" class="{% if preferencias.tema == 'escuro' %}dark{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CRM Veículos</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CRM Veículos">
+  <link rel="manifest" href="{% static 'crm/manifest.webmanifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'crm/icons/apple-touch-icon.png' %}">
+  <script>
+    // Tema aplicado antes da pintura da página, para não piscar.
+    (function () {
+      var tema = "{{ preferencias.tema|default:'sistema' }}";
+      var escuro = tema === "escuro" || (tema === "sistema" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", escuro);
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: { extend: { colors: { marca: { 50: "#eef2ff", 100: "#e0e7ff", 500: "#6366f1", 600: "#4f46e5", 700: "#4338ca" } } } }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+  <script src="{% static 'crm/js/app.js' %}" defer></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+
+  {% if user.is_authenticated %}
+  <header class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-slate-800 bg-slate-900 px-4 py-3 text-white shadow-md">
+    <a href="{% url 'dashboard' %}" class="flex items-center gap-2 font-semibold tracking-wide">
+      <span class="grid h-8 w-8 place-items-center rounded-lg bg-marca-600"><i data-lucide="car-front" class="h-5 w-5"></i></span>
+      CRM Veículos
+    </a>
+    <nav aria-label="Conta" class="flex items-center gap-2">
+      <button type="button" data-tema-toggle class="grid h-9 w-9 place-items-center rounded-lg bg-slate-800 text-slate-100 ring-1 ring-slate-600 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500" aria-label="Alternar tema claro e escuro">
+        <i data-lucide="sun-moon" class="h-5 w-5"></i>
+      </button>
+      <span class="hidden text-sm text-slate-300 sm:inline">{{ user.get_username }}</span>
+      <form method="post" action="{% url 'logout' %}" class="m-0">{% csrf_token %}
+        <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-marca-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-marca-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500">
+          <i data-lucide="log-out" class="h-4 w-4"></i> Sair
+        </button>
+      </form>
+    </nav>
+  </header>
+
+  <div class="flex">
+    <aside id="menu-lateral" class="sticky top-[57px] hidden h-[calc(100vh-57px)] w-60 shrink-0 border-r border-slate-200 bg-white px-3 py-4 dark:border-slate-800 dark:bg-slate-900 md:block">
+      <ul class="space-y-1">
+        {% with nome=request.resolver_match.url_name %}
+        <li><a href="{% url 'dashboard' %}" {% if nome == 'dashboard' %}aria-current="page"{% endif %} class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {% if nome == 'dashboard' %}bg-marca-50 text-marca-700 dark:bg-marca-600/20 dark:text-marca-100{% else %}text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800{% endif %}"><i data-lucide="layout-dashboard" class="h-5 w-5"></i> Painel</a></li>
+        <li><a href="{% url 'empresa_lista' %}" {% if nome == 'empresa_lista' or nome == 'empresa_detalhe' %}aria-current="page"{% endif %} class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {% if nome == 'empresa_lista' or nome == 'empresa_detalhe' %}bg-marca-50 text-marca-700 dark:bg-marca-600/20 dark:text-marca-100{% else %}text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800{% endif %}"><i data-lucide="users" class="h-5 w-5"></i> Clientes</a></li>
+        <li><a href="{% url 'estoque' %}" {% if nome == 'estoque' or nome == 'veiculo_detalhe' %}aria-current="page"{% endif %} class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {% if nome == 'estoque' or nome == 'veiculo_detalhe' %}bg-marca-50 text-marca-700 dark:bg-marca-600/20 dark:text-marca-100{% else %}text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800{% endif %}"><i data-lucide="car" class="h-5 w-5"></i> Estoque</a></li>
+        <li><a href="{% url 'propostas' %}" {% if nome == 'propostas' or nome == 'proposta_detalhe' %}aria-current="page"{% endif %} class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {% if nome == 'propostas' or nome == 'proposta_detalhe' %}bg-marca-50 text-marca-700 dark:bg-marca-600/20 dark:text-marca-100{% else %}text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800{% endif %}"><i data-lucide="file-text" class="h-5 w-5"></i> Propostas</a></li>
+        <li><a href="{% url 'metrica' %}" {% if nome == 'metrica' %}aria-current="page"{% endif %} class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {% if nome == 'metrica' %}bg-marca-50 text-marca-700 dark:bg-marca-600/20 dark:text-marca-100{% else %}text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800{% endif %}"><i data-lucide="gauge" class="h-5 w-5"></i> Métrica do dia</a></li>
+        {% endwith %}
+      </ul>
+    </aside>
+    <main class="w-full min-w-0 flex-1 p-4 pb-24 md:p-6 md:pb-6">
+  {% else %}
+    <main class="mx-auto w-full max-w-md p-4 pt-16">
+  {% endif %}
+      {% for m in messages %}
+        <div role="status" class="mb-4 rounded-lg border px-4 py-3 text-sm font-medium {% if m.tags == 'error' %}border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200{% elif m.tags == 'success' %}border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200{% elif m.tags == 'warning' %}border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200{% else %}border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200{% endif %}">{{ m }}</div>
+      {% endfor %}
+      <div data-conteudo>
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  {% if user.is_authenticated %}</div>{% endif %}
+
+  {% if user.is_authenticated %}
+  <nav aria-label="Navegação rápida" class="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-slate-200 bg-white/95 px-2 py-2 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
+    <a href="{% url 'dashboard' %}" class="flex flex-col items-center text-xs text-slate-700 dark:text-slate-300"><i data-lucide="layout-dashboard" class="h-5 w-5"></i>Painel</a>
+    <a href="{% url 'empresa_lista' %}" class="flex flex-col items-center text-xs text-slate-700 dark:text-slate-300"><i data-lucide="users" class="h-5 w-5"></i>Clientes</a>
+    <a href="{% url 'estoque' %}" class="flex flex-col items-center text-xs text-slate-700 dark:text-slate-300"><i data-lucide="car" class="h-5 w-5"></i>Estoque</a>
+    <a href="{% url 'propostas' %}" class="flex flex-col items-center text-xs text-slate-700 dark:text-slate-300"><i data-lucide="file-text" class="h-5 w-5"></i>Propostas</a>
+  </nav>
+  {% endif %}
+
+  <!-- Overlay de processamento: escurece a tela e impede qualquer ação até a conclusão -->
+  <div id="overlay-processando" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm" role="status" aria-live="assertive" aria-hidden="true">
+    <div class="flex flex-col items-center gap-4 rounded-2xl bg-white px-10 py-8 shadow-2xl dark:bg-slate-800">
+      <i data-lucide="loader-circle" class="h-12 w-12 animate-spin text-marca-600 dark:text-marca-500"></i>
+      <p id="overlay-texto" class="text-base font-semibold text-slate-900 dark:text-slate-100">Processando…</p>
+    </div>
+  </div>
+
+  <div id="avisos" class="pointer-events-none fixed right-4 top-4 z-[110] flex flex-col gap-2"></div>
+</body>
+</html>

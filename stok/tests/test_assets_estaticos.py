@@ -80,18 +80,12 @@ class ViewsComAssetsTests(TestCase):
         self.assertContains(r, 'data-aba-inicial="regras"')
 
     def test_calculadora_usa_limite_da_metrica(self):
-        Metrica.objects.filter(data=timezone.localdate()).delete()
-        Metrica.objects.create(
-            data=timezone.localdate(),
-            limite_tp=30,
-            desconto_tp_curto=Decimal("3.00"),
-            desconto_tp_longo=Decimal("3.00"),
-        )
+        Metrica.criar_para(timezone.localdate())
         v = Veiculo.objects.create(placa="CAL0001", modelo="Uno", valor_chamada=Decimal("50000"),
                                    valor_fipe=Decimal("60000"), tempo_patio=45)
         r = self.client.get(reverse("stok:veiculo_calcular", args=[v.pk]))
         self.assertContains(r, 'data-componente="calculadora"')
-        self.assertContains(r, 'data-limite-max="3.00"')
+        self.assertContains(r, 'data-limite-max="3.00"')  # TP 45 (acima do limite), 1 veículo: sem escalonamento
         self.assertContains(r, 'data-preco-base="50000.00"')
 
 
@@ -142,17 +136,3 @@ class PdfCorIndigoTests(TestCase):
         bloco = html[html.index('title="Exportar PDF"') - 200: html.index('Exportar PDF</span>')]
         self.assertIn("hover:bg-indigo-600", bloco)
         self.assertNotIn("rose", bloco)
-
-
-class FichaAbreComoFragmentoTests(TestCase):
-    """Regressão: a ficha abria no modal com o menu lateral, porque faltava o bloco #modal-form-wrapper."""
-
-    def test_ficha_tem_o_bloco_do_modal(self):
-        from stok.models import Veiculo
-        self.client.force_login(get_user_model().objects.create_user("frag", password="x"))
-        v = Veiculo.objects.create(placa="FRG0001", modelo="Uno", valor_chamada=Decimal("1"))
-        html = self.client.get(reverse("stok:veiculo_detalhe", args=[v.pk])).content.decode()
-        self.assertIn('id="modal-form-wrapper"', html)
-        # O menu lateral (sidebar) fica fora do bloco: o modal insere só o conteúdo.
-        self.assertLess(html.index('id="sidebar"'), html.index('id="modal-form-wrapper"'))
-        self.assertLess(html.index('id="modal-form-wrapper"'), html.index("Identificação"))

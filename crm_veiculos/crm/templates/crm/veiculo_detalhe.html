@@ -1,0 +1,41 @@
+{% extends "crm/base.html" %}{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+<div><h4 class="m-0">{{ v.marca|default:"" }} {{ v.modelo }}</h4><small class="text-muted">{{ v.placa }} · {{ v.cor }} · {{ v.km }} km · TP {{ v.tempo_patio }} dias · {{ v.categoria|default:"" }} · {{ v.loja|default:"" }}</small></div>
+<div class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="{% url 'veiculo_avaliacao' v.pk %}">Avaliação técnica</a><a class="btn btn-sm btn-outline-secondary" href="{% url 'veiculo_midia' v.pk %}">Fotos e vídeos</a></div></div>
+
+<div class="row g-3 mt-1">
+<div class="col-md-6"><div class="card card-body h-100"><h6>Preços</h6>
+<table class="table table-sm mb-0"><tr><td>Valor FIPE ({{ v.codigo_fipe|default:"—" }})</td><td class="text-end">R$ {{ v.valor_fipe|floatformat:2 }}</td></tr>
+<tr><td>Valor chamada</td><td class="text-end">R$ {{ v.valor_chamada|floatformat:2 }}</td></tr>
+<tr><td>Desconto técnico</td><td class="text-end">R$ {{ v.desconto_tecnico|floatformat:2 }}</td></tr>
+<tr><td><b>Chamada c/ DT</b></td><td class="text-end"><b>R$ {{ v.valor_chamada_com_desconto|floatformat:2 }}</b></td></tr>
+<tr><td>Limite de desconto do modelo</td><td class="text-end">até {{ limite.maximo|floatformat:2 }}%</td></tr>
+<tr><td>Preço final</td><td class="text-end"><b>R$ {{ v.valor_chamada_com_desconto|floatformat:2 }}</b></td></tr></table>
+<small class="text-muted">{% if metrica %}Métrica de {{ metrica.data|date:"d/m" }}: {{ regras.resumo }}{% else %}Sem métrica definida.{% endif %}</small></div></div>
+
+<div class="col-md-6"><div class="card card-body h-100"><div class="d-flex justify-content-between"><h6>Nota técnica</h6>
+<form method="post" action="{% url 'veiculo_nota' v.pk %}">{% csrf_token %}<button class="btn btn-sm btn-dark">Recalcular</button></form></div>
+{% if nota %}<div class="display-6 fw-bold">{{ nota.nota }}<small class="fs-6 text-muted"> / 10</small></div>
+<small class="text-muted">{{ nota.get_fonte_display|default:nota.fonte }} · {{ nota.criado_em|date:"d/m/Y H:i" }} · gastos previstos R$ {{ nota.gasto_total|floatformat:2 }}</small>
+<p class="small mt-2 mb-0">{{ nota.justificativa }}</p>
+{% else %}<small class="text-muted">Sem nota. Preencha a avaliação técnica.</small>{% endif %}</div></div>
+
+<div class="col-12"><div class="card card-body"><h6>Avaliação técnica</h6>
+{% if avaliacoes %}<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Grupo</th><th>Item</th><th>Aspecto</th><th class="text-end">Gasto previsto</th><th>Observações</th></tr></thead>
+{% for a in avaliacoes %}<tr><td class="text-muted small">{{ a.item.get_grupo_display }}</td><td>{{ a.item }}</td><td><span class="pill {% if a.estado == 'bom' %}grn{% elif a.estado == 'regular' %}amb{% else %}red{% endif %}">{{ a.get_estado_display }}</span></td><td class="text-end">R$ {{ a.gasto_previsto|floatformat:2 }}</td><td class="small">{{ a.observacao }}</td></tr>{% endfor %}</table></div>
+{% if v.observacoes_gerais %}<p class="small mt-2 mb-0"><b>Observações gerais:</b> {{ v.observacoes_gerais }}</p>{% endif %}
+{% else %}<small class="text-muted">Nenhuma avaliação registrada.</small>{% endif %}</div></div>
+
+<div class="col-12"><div class="card card-body"><h6>Fotos e vídeos</h6>
+<div class="d-flex flex-wrap gap-2">{% for m in midias %}<div class="border rounded p-1 text-center" style="width:150px">
+{% if m.tipo == "foto" %}<a href="{{ m.arquivo.url }}" target="_blank"><img src="{{ m.arquivo.url }}" alt="{{ m.legenda|default:'Foto do veículo' }}" style="width:140px;height:100px;object-fit:cover" class="rounded"></a>{% else %}<video src="{{ m.arquivo.url }}" controls style="width:140px"></video>{% endif %}
+<div class="small text-truncate">{{ m.legenda|default:m.get_tipo_display }}</div>
+<form method="post" action="{% url 'veiculo_midia_excluir' v.pk m.pk %}" onsubmit="return confirm('Remover este arquivo?')">{% csrf_token %}<button class="btn btn-sm btn-link text-danger p-0">remover</button></form></div>
+{% empty %}<small class="text-muted">Nenhum arquivo.</small>{% endfor %}</div></div></div>
+
+<div class="col-12"><div class="card card-body"><h6>Propostas deste veículo</h6>
+{% for i in propostas %}<div class="border-top py-1 small"><a href="{% url 'proposta_detalhe' i.proposta.pk %}">Proposta #{{ i.proposta.pk }}</a> · {{ i.proposta.empresa }} · {{ i.proposta.criada_em|date:"d/m/Y" }} · desconto {{ i.desconto_aplicado }}% · R$ {{ i.preco_final|floatformat:2 }} · {{ i.proposta.get_status_display }}</div>
+{% empty %}<small class="text-muted">Ainda não negociado em propostas.</small>{% endfor %}</div></div>
+</div>
+<a class="mt-3 d-inline-block" href="{% url 'estoque' %}">‹ Voltar ao estoque</a>
+{% endblock %}

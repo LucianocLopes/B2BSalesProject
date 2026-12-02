@@ -1,0 +1,11 @@
+{% extends "crm/base.html" %}{% block content %}
+<h4>Avaliação técnica — {{ v }}</h4>
+<p class="small text-muted">Para cada item: aspecto (Bom, Regular ou Ruim), gasto previsto em reais e observações. A nota de 0 a 10 é recalculada ao salvar: aspecto e gastos previstos pesam igualmente, e itens críticos (motor, freios, suspensão, direção, câmbio, parte elétrica e pneus) pesam o dobro.</p>
+<form method="post" class="card card-body">{% csrf_token %}
+{{ formset.management_form }}
+<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Grupo</th><th>Item</th><th>Aspecto</th><th>Gasto previsto (R$)</th><th>Observações</th></tr></thead>
+{% for f in formset %}<tr><td class="small text-muted">{{ f.instance.item.get_grupo_display }}</td><td>{{ f.instance.item }}{% for h in f.hidden_fields %}{{ h }}{% endfor %}</td><td>{{ f.estado }}</td><td style="min-width:120px">{{ f.gasto_previsto }}</td><td>{{ f.observacao }}</td></tr>
+{% endfor %}</table></div>
+<div class="mt-2">{{ obs.as_div }}</div>
+<div class="mt-3"><button class="btn btn-primary">Salvar avaliação e recalcular nota</button> <a class="btn btn-link" href="{% url 'veiculo_detalhe' v.pk %}">Cancelar</a></div></form>
+{% endblock %}

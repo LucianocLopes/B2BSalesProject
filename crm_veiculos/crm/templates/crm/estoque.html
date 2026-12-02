@@ -1,0 +1,89 @@
+{% extends "crm/base.html" %}{% block content %}
+<style>
+  body { padding-bottom: 64px; }
+  .tabela-rolagem { max-height: calc(100vh - 340px); min-height: 220px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: .375rem; }
+  .tabela-rolagem thead th { position: sticky; top: 0; background: #fff; z-index: 1; box-shadow: inset 0 -1px 0 #dee2e6; }
+  .filtros .form-control, .filtros .form-select { font-size: .78rem; padding: .2rem .4rem; }
+  .pagina-fixa { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #dee2e6; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; z-index: 1030; }
+</style>
+<form id="csrf-form" class="d-none">{% csrf_token %}</form>
+<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2"><h4 class="m-0">Estoque</h4>
+<div class="d-flex gap-2 flex-wrap"><a class="btn btn-outline-dark btn-sm" href="{% url 'metrica' %}">Métrica do dia</a><a class="btn btn-primary btn-sm" href="{% url 'estoque_importar' %}">Importar Excel/CSV</a><a class="btn btn-danger btn-sm" href="{% url 'estoque_pdf' %}?{{ base_qs }}">Exportar PDF</a></div></div>
+{% if not metrica %}<p class="small text-danger"><b>Defina a métrica do dia</b> para liberar descontos.</p>{% endif %}
+<p class="small mb-2">Laudo: {% for s in status_laudos %}<span class="badge" style="background:#{{ s.cor_hex }}">{{ s.descricao }}</span> {% endfor %} — a placa leva ao laudo em PDF, quando houver.</p>
+
+<form method="get" class="filtros mb-2">
+<input type="hidden" name="per_page" value="{{ por_pagina }}">
+<div class="d-flex gap-1">
+<input class="form-control form-control-sm" name="placa" value="{{ filtros.placa }}" placeholder="Placa" aria-label="Placa" style="flex:1 1 0;min-width:0">
+<input class="form-control form-control-sm" name="modelo" value="{{ filtros.modelo }}" placeholder="Modelo" aria-label="Modelo" style="flex:1 1 0;min-width:0">
+<select class="form-select form-select-sm" name="marca" aria-label="Marca" style="flex:1 1 0;min-width:0"><option value="">Marca</option>{% for o in marcas %}<option value="{{ o.pk }}"{% if filtros.marca == o.pk|stringformat:"s" %} selected{% endif %}>{{ o.nome }}</option>{% endfor %}</select>
+<input class="form-control form-control-sm" name="cor" value="{{ filtros.cor }}" placeholder="Cor" aria-label="Cor" style="flex:1 1 0;min-width:0">
+<select class="form-select form-select-sm" name="loja" aria-label="Loja" style="flex:1 1 0;min-width:0"><option value="">Loja</option>{% for o in lojas %}<option value="{{ o.pk }}"{% if filtros.loja == o.pk|stringformat:"s" %} selected{% endif %}>{{ o.nome }}</option>{% endfor %}</select>
+</div>
+<div class="d-flex gap-1 mt-1 align-items-center">
+<input class="form-control form-control-sm" name="km_min" value="{{ filtros.km_min }}" placeholder="KM mín." aria-label="KM mínimo" inputmode="numeric" style="flex:1 1 0;min-width:0">
+<input class="form-control form-control-sm" name="km_max" value="{{ filtros.km_max }}" placeholder="KM máx." aria-label="KM máximo" inputmode="numeric" style="flex:1 1 0;min-width:0">
+<input class="form-control form-control-sm" name="preco_max" value="{{ filtros.preco_max }}" placeholder="Preço final máx." aria-label="Preço final máximo" inputmode="decimal" style="flex:1 1 0;min-width:0">
+<input class="form-control form-control-sm" name="margem_valor_min" value="{{ filtros.margem_valor_min }}" placeholder="Margem mín. (R$)" aria-label="Margem mínima em reais" inputmode="decimal" style="flex:1 1 0;min-width:0">
+<input class="form-control form-control-sm" name="margem_min" value="{{ filtros.margem_min }}" placeholder="Margem mín. (%)" aria-label="Margem mínima em percentual" inputmode="decimal" style="flex:1 1 0;min-width:0">
+<button class="btn btn-secondary btn-sm">Filtrar</button> <a class="btn btn-link btn-sm" href="{% url 'estoque' %}">Limpar</a>
+</div>
+</form>
+
+<form action="{% url 'lote' %}" method="get">
+<div class="tabela-rolagem"><table class="table table-sm bg-white small align-middle mb-0"><thead><tr>
+<th></th><th>Placa / laudo</th><th>Veículo</th><th>FIPE</th><th class="text-end">Preço de venda</th><th class="text-end">Preço final</th><th class="text-end">Margem</th><th style="width:140px">Desconto (%)</th><th></th></tr></thead>
+<tbody>
+{% for v in page %}<tr id="linha-{{ v.pk }}">
+<td><input type="checkbox" name="ids" value="{{ v.pk }}" aria-label="Selecionar {{ v.placa }} para lote ou proposta"></td>
+<td>{% if v.laudo_link %}<a href="{{ v.laudo_link }}" target="_blank" rel="noopener" style="color:#{{ v.laudo.cor_hex|default:'000000' }};font-weight:600">{{ v.placa }}</a>{% else %}<span style="color:#{{ v.laudo.cor_hex|default:'000000' }};font-weight:600">{{ v.placa }}</span>{% endif %}<br><span class="badge" style="background:#{{ v.laudo.cor_hex|default:'000000' }}">{{ v.laudo.descricao|default:"Sem laudo" }}</span></td>
+<td><a href="{% url 'veiculo_detalhe' v.pk %}">{{ v.marca|default:"" }} {{ v.modelo }}</a><br><span class="text-muted">{{ v.cor }} · {{ v.km }} km</span></td>
+<td>{{ v.codigo_fipe|default:"—" }}<br>{{ v.valor_fipe|floatformat:2 }}</td>
+<td class="text-end">{{ v.valor_chamada_com_desconto|floatformat:2 }}</td>
+<td class="text-end"><b id="minimo-{{ v.pk }}">{{ v.minimo_inicial|floatformat:2 }}</b></td>
+<td class="text-end"><span id="margem-valor-{{ v.pk }}">{% if v.margem_valor is None %}—{% else %}{{ v.margem_valor|floatformat:2 }}{% endif %}</span><br><span id="margem-pct-{{ v.pk }}">{% if v.margem_pct is None %}—{% else %}{{ v.margem_pct|floatformat:2 }}%{% endif %}</span></td>
+<td><input class="form-control form-control-sm" id="desc-{{ v.pk }}" value="0" inputmode="decimal" aria-label="Desconto de {{ v.placa }}"></td>
+<td><button type="button" class="btn btn-dark btn-sm" data-atualizar="{{ v.pk }}">Atualizar cálculo</button></td>
+</tr>{% empty %}<tr><td colspan="9">Nenhum veículo encontrado.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="d-flex gap-2 align-items-center flex-wrap mt-2">
+<span class="small text-muted" id="info">Marque veículos para simular um lote ou montar uma proposta.</span>
+<button class="btn btn-success btn-sm" formaction="{% url 'lote' %}" formmethod="get">Simular lote</button>
+<button class="btn btn-primary btn-sm" formaction="{% url 'proposta_escolher' %}" formmethod="get">Montar proposta</button></div>
+</form>
+
+<nav class="pagina-fixa" aria-label="Paginação do estoque">
+<div class="d-flex align-items-center gap-1 flex-wrap"><span class="small me-1">Por página:</span>
+{% for n in tamanhos %}<a class="btn btn-sm {% if n == por_pagina %}btn-dark{% else %}btn-outline-dark{% endif %}" href="?{{ base_qs }}{% if base_qs %}&{% endif %}per_page={{ n }}">{{ n }}</a>{% endfor %}</div>
+<div class="d-flex align-items-center gap-2">
+{% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?{{ base_qs }}{% if base_qs %}&{% endif %}per_page={{ por_pagina }}&page={{ page.previous_page_number }}">‹ Anterior</a>{% endif %}
+<span class="small">Página {{ page.number }} de {{ page.paginator.num_pages }} · {{ page.paginator.count }} veículo(s)</span>
+{% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?{{ base_qs }}{% if base_qs %}&{% endif %}per_page={{ por_pagina }}&page={{ page.next_page_number }}">Próxima ›</a>{% endif %}
+</div></nav>
+
+<script>
+(function () {
+  const url = "{% url 'estoque_calcular' %}";
+  const csrf = document.querySelector('#csrf-form [name=csrfmiddlewaretoken]').value;
+  const info = document.getElementById('info');
+  const fmt = (n) => Number(n).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  async function atualizar(id) {
+    const campo = document.getElementById('desc-' + id);
+    const r = await fetch(url, {method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+      body: JSON.stringify({itens: [{id, desconto: campo.value}]})});
+    if (!r.ok) { info.textContent = 'Não foi possível atualizar a linha. Recarregue a página.'; return; }
+    const it = (await r.json()).itens[0];
+    campo.value = it.aplicado.replace('.', ',');
+    campo.classList.toggle('is-invalid', Boolean(it.aviso));
+    campo.title = it.aviso;
+    document.getElementById('minimo-' + id).textContent = fmt(it.minimo);
+    document.getElementById('margem-valor-' + id).textContent = it.margem_valor === '—' ? '—' : fmt(it.margem_valor);
+    document.getElementById('margem-pct-' + id).textContent = it.margem_pct === '—' ? '—' : fmt(it.margem_pct) + '%';
+    info.textContent = it.aviso ? 'Veículo ' + it.id + ': ' + it.aviso : 'Cálculo atualizado.';
+  }
+  document.querySelectorAll('[data-atualizar]').forEach(b => b.addEventListener('click', () => atualizar(b.dataset.atualizar)));
+})();
+</script>
+{% endblock %}

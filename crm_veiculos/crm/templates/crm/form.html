@@ -1,0 +1,23 @@
+{% extends "crm/base.html" %}{% block content %}
+<h4>{{ titulo }}</h4>
+<form method="post" enctype="multipart/form-data" class="card card-body">{% csrf_token %}
+{{ form.as_div }}
+{% if fotos %}<div><label>Fotos (pode selecionar várias)</label><input type="file" name="fotos" accept="image/*" multiple capture="environment"></div>{% endif %}
+{% if geo %}<div class="mb-3"><button type="button" class="btn btn-outline-primary btn-sm" id="btn-localizacao">Registrar localização atual</button> <small class="text-muted" id="status-localizacao">Opcional. Exige permissão do aparelho.</small></div>
+<script>
+  (function () {
+    const botao = document.getElementById('btn-localizacao');
+    const status = document.getElementById('status-localizacao');
+    botao.addEventListener('click', function () {
+      if (!navigator.geolocation) { status.textContent = 'Este aparelho não informa localização.'; return; }
+      status.textContent = 'Obtendo localização…';
+      navigator.geolocation.getCurrentPosition(function (p) {
+        document.getElementById('id_latitude').value = p.coords.latitude.toFixed(6);
+        document.getElementById('id_longitude').value = p.coords.longitude.toFixed(6);
+        status.textContent = 'Localização registrada (' + p.coords.latitude.toFixed(5) + ', ' + p.coords.longitude.toFixed(5) + ').';
+      }, function () { status.textContent = 'Não foi possível obter a localização. Verifique a permissão do navegador.'; },
+      {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+    });
+  })();
+</script>{% endif %}
+<div><button class="btn btn-primary">Salvar</button> <a class="btn btn-link" href="javascript:history.back()">Cancelar</a></div></form>{% endblock %}

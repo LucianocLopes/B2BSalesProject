@@ -161,8 +161,7 @@ class FichaComAvaliacaoEMidiaTests(TestCase):
         self.assertContains(r, "Nota 10,0 / 10")
         self.assertContains(r, "Motor")
         self.assertContains(r, "lateral")
-        # A ficha tem o bloco do modal: ao abrir pelo modal, só o conteúdo é inserido, sem o menu lateral.
-        self.assertContains(r, 'id="modal-form-wrapper"')
+        self.assertNotContains(r, 'id="modal-form-wrapper"')  # a ficha não é fragmento de modal
 
     def test_ficha_sem_avaliacao_mostra_orientacao(self):
         r = self.client.get(reverse("stok:veiculo_detalhe", args=[self.v.pk]))

@@ -169,7 +169,7 @@ class Proposta(models.Model):
     STATUS = [("rascunho", "Rascunho"), ("enviada", "Enviada"), ("aceita", "Aceita"),
               ("recusada", "Recusada"), ("cancelada", "Cancelada")]
 
-    cliente = models.ForeignKey("crm.Cliente", null=True, blank=True, on_delete=models.SET_NULL, related_name="propostas")
+    cliente = models.ForeignKey("core.Cliente", null=True, blank=True, on_delete=models.SET_NULL, related_name="propostas")
     cliente_nome = models.CharField("Nome do cliente (sem cadastro)", max_length=150, blank=True)
     metrica = models.ForeignKey(Metrica, null=True, blank=True, on_delete=models.PROTECT, related_name="propostas",
                                 help_text="Métrica vigente na data da proposta; guardada para o histórico.")

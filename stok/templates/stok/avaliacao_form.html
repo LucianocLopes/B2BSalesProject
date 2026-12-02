@@ -31,10 +31,10 @@
     {% if v.laudo_link %}
     <div class="flex flex-wrap items-center justify-between gap-3 p-3 bg-indigo-950/70 border border-indigo-800/70 rounded-lg">
       <p class="text-[11px] text-indigo-300 max-w-xl">
-        Lê o PDF do laudo e mostra a situação, a observação do vistoriador, os pontos para verificar e os pneus. Não altera a avaliação.
+        A IA lê o PDF do laudo e sugere o aspecto e as observações de cada item. Nada é aplicado até você revisar e clicar em Salvar.
       </p>
-      <button type="submit" formaction="{% url 'stok:veiculo_laudo_ia' v.pk %}" formnovalidate data-texto="Lendo o laudo…"
-              class="px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Analisar laudo</button>
+      <button type="submit" formaction="{% url 'stok:veiculo_laudo_ia' v.pk %}" formnovalidate data-texto="Analisando o laudo com IA…"
+              class="px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Analisar laudo com IA</button>
     </div>
     {% else %}
     <p class="text-[11px] text-indigo-300">Este veículo não tem link de laudo cadastrado. A análise por IA fica disponível quando houver laudo.</p>
