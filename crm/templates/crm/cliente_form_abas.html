@@ -1,0 +1,148 @@
+{% extends "core/index.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl space-y-4" data-tabs>
+  <div class="flex items-start justify-between gap-3 pb-3 border-b border-paleta-800/80">
+    <div>
+      <h4 class="text-base font-bold text-white tracking-tight">{{ titulo }}</h4>
+      <p class="text-[11px] text-paleta-300">Preencha as informações por seção e salve ao concluir.</p>
+    </div>
+    <a href="{% if cliente %}{% url 'crm:detalhe' cliente.pk %}{% else %}{% url 'crm:lista' %}{% endif %}"
+       class="text-xs text-paleta-300 hover:text-white hover:underline">
+      Cancelar
+    </a>
+  </div>
+
+  <!-- Barra de abas -->
+  <div role="tablist" aria-label="Seções do cadastro"
+       class="flex flex-wrap gap-1.5 p-1 rounded-xl bg-paleta-900/70 border border-paleta-800/80">
+    <button type="button" role="tab" id="tab-geral" aria-controls="panel-geral" aria-selected="true"
+            data-tab-target="panel-geral"
+            class="tab-btn px-3.5 py-2 text-xs font-semibold rounded-lg bg-paleta-600 text-white shadow-sm transition">
+      Dados gerais
+    </button>
+    <button type="button" role="tab" id="tab-perfil" aria-controls="panel-perfil" aria-selected="false"
+            data-tab-target="panel-perfil"
+            class="tab-btn px-3.5 py-2 text-xs font-medium rounded-lg text-paleta-300 hover:text-white hover:bg-paleta-800/60 transition">
+      Perfil e objeções
+    </button>
+    <button type="button" role="tab" id="tab-complemento" aria-controls="panel-complemento" aria-selected="false"
+            data-tab-target="panel-complemento"
+            class="tab-btn px-3.5 py-2 text-xs font-medium rounded-lg text-paleta-300 hover:text-white hover:bg-paleta-800/60 transition">
+      Complementos
+    </button>
+  </div>
+
+  <form method="post" class="bg-paleta-900/50 border border-paleta-800/80 rounded-xl p-4 sm:p-5 space-y-5">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="p-3 rounded-lg bg-rose-950/80 border border-rose-700/80 text-xs text-rose-200">
+        {{ form.non_field_errors|join:", " }}
+      </div>
+    {% endif %}
+
+    <!-- Aba 1: Dados gerais -->
+    <div id="panel-geral" role="tabpanel" aria-labelledby="tab-geral" data-tab-panel
+         class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for campo in form %}
+        {% if campo.name != 'objecao' and campo.name != 'perfil_compra' and forloop.counter <= 6 %}
+          <div class="space-y-1">
+            <label for="{{ campo.id_for_label }}" class="block text-[11px] font-medium text-paleta-200">
+              {{ campo.label }}
+            </label>
+            {{ campo }}
+            {% if campo.errors %}
+              <span class="block text-[11px] text-rose-400" data-campo-erro>{{ campo.errors|join:", " }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Aba 2: Perfil e objeções -->
+    <div id="panel-perfil" role="tabpanel" aria-labelledby="tab-perfil" data-tab-panel
+         class="hidden grid-cols-1 md:grid-cols-2 gap-4">
+      {% for campo in form %}
+        {% if campo.name == 'perfil_compra' or campo.name == 'objecao' %}
+          <div class="space-y-1 md:col-span-2">
+            <label for="{{ campo.id_for_label }}" class="block text-[11px] font-medium text-paleta-200">
+              {{ campo.label }}
+            </label>
+            {{ campo }}
+            {% if campo.errors %}
+              <span class="block text-[11px] text-rose-400" data-campo-erro>{{ campo.errors|join:", " }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Aba 3: Campos restantes -->
+    <div id="panel-complemento" role="tabpanel" aria-labelledby="tab-complemento" data-tab-panel
+         class="hidden grid-cols-1 md:grid-cols-2 gap-4">
+      {% for campo in form %}
+        {% if campo.name != 'objecao' and campo.name != 'perfil_compra' and forloop.counter > 6 %}
+          <div class="space-y-1">
+            <label for="{{ campo.id_for_label }}" class="block text-[11px] font-medium text-paleta-200">
+              {{ campo.label }}
+            </label>
+            {{ campo }}
+            {% if campo.errors %}
+              <span class="block text-[11px] text-rose-400" data-campo-erro>{{ campo.errors|join:", " }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="pt-3 border-t border-paleta-800/80 flex justify-end gap-2">
+      <button type="submit"
+              class="px-5 py-2 text-xs font-semibold text-white bg-paleta-600 hover:bg-paleta-500 rounded-lg shadow-sm transition">
+        Salvar
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.querySelector('[data-tabs]');
+    if (!container) return;
+
+    const tabs = container.querySelectorAll('[role="tab"]');
+    const panels = container.querySelectorAll('[role="tabpanel"]');
+
+    function ativarAba(targetId) {
+      tabs.forEach((tab) => {
+        const ativa = tab.dataset.tabTarget === targetId;
+        tab.setAttribute('aria-selected', ativa ? 'true' : 'false');
+        tab.classList.toggle('bg-paleta-600', ativa);
+        tab.classList.toggle('text-white', ativa);
+        tab.classList.toggle('font-semibold', ativa);
+        tab.classList.toggle('shadow-sm', ativa);
+        tab.classList.toggle('text-paleta-300', !ativa);
+        tab.classList.toggle('font-medium', !ativa);
+      });
+
+      panels.forEach((panel) => {
+        const ativa = panel.id === targetId;
+        panel.classList.toggle('hidden', !ativa);
+        panel.classList.toggle('grid', ativa);
+      });
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => ativarAba(tab.dataset.tabTarget));
+    });
+
+    // Se houver erro de validação em algum campo, abre automaticamente a aba correspondente
+    const primeiroErro = container.querySelector('[data-campo-erro]');
+    if (primeiroErro) {
+      const painelErro = primeiroErro.closest('[role="tabpanel"]');
+      if (painelErro) ativarAba(painelErro.id);
+    }
+  });
+</script>
+{% endblock %}

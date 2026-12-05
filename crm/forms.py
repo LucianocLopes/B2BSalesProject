@@ -1,3 +1,39 @@
+FAIXAS_VALOR = [
+    ("ate_50k", "Até 50k"),
+    ("50k_90k", "50k a 90k"),
+    ("90k_150k", "90k a 150k"),
+    ("acima_150k", "Acima de 150k"),
+]
+
+MODELOS_OPCOES = [
+    ("populares", "Populares"),
+    ("utilitarios", "Utilitários"),
+    ("suvs", "SUVs"),
+    ("pickup", "Pick-up"),
+    ("van", "Van"),
+]
+
+FAIXAS_ANO = [
+    ("menor_2020", "Menor 2020"),
+    ("2021", "2021"),
+    ("2022", "2022"),
+    ("2023", "2023"),
+    ("2024", "2024"),
+    ("2025", "2025"),
+    ("2026", "2026"),
+]
+
+FREQUENCIAS_MENSAL = [
+    ("esporadica", "Esporádica (sob demanda)"),
+    ("1_2_mes", "1 a 2 unidades / mês"),
+    ("3_5_mes", "3 a 5 unidades / mês"),
+    ("6_10_mes", "6 a 10 unidades / mês"),
+    ("acima_10_mes", "Acima de 10 unidades / mês"),
+]
+
+
+
+
 from django import forms
 
 from .models import Cliente, ClienteDocumento, ContatoDecisor, Interacao, Socio
@@ -6,17 +42,27 @@ CAMPO = "w-full px-3 py-2 text-xs text-white placeholder-indigo-400 bg-indigo-95
 
 
 class ClienteForm(forms.ModelForm):
+    """Cadastro do cliente. Perfil de compra (faixa, frequência, modelos e ano) é opcional e gravado em perfil_detalhe."""
+
+    faixa_valor = forms.ChoiceField(label="Faixa de valor", choices=FAIXAS_VALOR, required=False)
+    frequencia_mensal = forms.ChoiceField(label="Frequência mensal", choices=FREQUENCIAS_MENSAL, required=False)
+    modelos = forms.MultipleChoiceField(label="Modelos de interesse", choices=MODELOS_OPCOES,
+                                        widget=forms.CheckboxSelectMultiple, required=False)
+    faixa_ano = forms.MultipleChoiceField(label="Faixa de ano", choices=FAIXAS_ANO,
+                                          widget=forms.CheckboxSelectMultiple, required=False)
+
     class Meta:
         model = Cliente
         fields = ["nome", "razao_social", "nome_fantasia", "cnpj", "inscricao_estadual", "logradouro", "numero",
                   "complemento", "bairro", "cidade", "uf", "cep", "regiao", "telefone_comercial", "email",
-                  "comprador", "whatsapp_direto",
-                  "perfil_compra", "margem_desejada", "frequencia_compra", "faixa_preco_ano", "etapa",
+                  "comprador", "whatsapp_direto", "margem_desejada", "etapa",
                   "status_whatsapp", "proxima_acao", "objecao", "data_ultimo_contato", "ativo"]
         widgets = {
             "data_ultimo_contato": forms.DateInput(attrs={"type": "date"}),
             "objecao": forms.Textarea(attrs={"rows": 3}),
         }
+
+    CAMPOS_PERFIL = ("faixa_valor", "frequencia_mensal", "modelos", "faixa_ano")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -25,6 +71,27 @@ class ClienteForm(forms.ModelForm):
                 campo.widget.attrs.update({"class": "rounded bg-indigo-950 border-indigo-600 text-indigo-500"})
             else:
                 campo.widget.attrs.setdefault("class", CAMPO)
+        detalhe = self.instance.perfil_detalhe or {}
+        for chave in self.CAMPOS_PERFIL:
+            if chave in detalhe:
+                self.initial[chave] = detalhe[chave]
+
+    def save(self, commit=True):
+        """Grava o perfil nos campos de texto do modelo (para listas e PDF) e em perfil_detalhe (para edição)."""
+        cliente = super().save(commit=False)
+        dados = {"faixa_valor": self.cleaned_data.get("faixa_valor") or "",
+                 "frequencia_mensal": self.cleaned_data.get("frequencia_mensal") or "",
+                 "modelos": list(self.cleaned_data.get("modelos") or []),
+                 "faixa_ano": list(self.cleaned_data.get("faixa_ano") or [])}
+        cliente.perfil_detalhe = dados
+        cliente.frequencia_compra = dict(FREQUENCIAS_MENSAL).get(dados["frequencia_mensal"], "")
+        faixa_ano = ", ".join(dict(FAIXAS_ANO).get(a, a) for a in dados["faixa_ano"])
+        cliente.faixa_preco_ano = " · ".join(x for x in (dict(FAIXAS_VALOR).get(dados["faixa_valor"], ""), faixa_ano) if x)
+        cliente.perfil_compra = ", ".join(dict(MODELOS_OPCOES).get(m, m) for m in dados["modelos"])
+        if commit:
+            cliente.save()
+            self.save_m2m()
+        return cliente
 
     def clean_cnpj(self):
         cnpj = self.cleaned_data.get("cnpj", "")
@@ -122,3 +189,7 @@ class ClienteDocumentoForm(forms.ModelForm):
         if arquivo and arquivo.size > 10 * 1024 * 1024:
             raise forms.ValidationError("Arquivo maior que 10 MB.")
         return arquivo
+
+
+from django import forms
+from .models import Cliente

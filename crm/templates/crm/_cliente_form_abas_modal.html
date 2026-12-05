@@ -1,0 +1,135 @@
+{% with uid=modal_uid|default:"modal" %}{% now "Uu" as ts %}
+<div class="space-y-4" data-tabs data-tabs-uid="{{ uid }}-{{ ts }}">
+  <div class="flex items-start justify-between gap-3 pb-3 border-b border-paleta-800/80">
+    <div>
+      <h4 class="text-base font-bold text-white tracking-tight">{{ titulo }}</h4>
+      <p class="text-[11px] text-paleta-300">Preencha as informações por seção e salve ao concluir.</p>
+    </div>
+    <button type="button"
+            data-fechar-modal
+            class="text-xs text-paleta-300 hover:text-white hover:underline">
+      Fechar
+    </button>
+  </div>
+
+  <!-- Barra de abas com IDs únicos por instância -->
+  <div role="tablist" aria-label="Seções do cadastro"
+       class="flex flex-wrap gap-1.5 p-1 rounded-xl bg-paleta-900/70 border border-paleta-800/80">
+    <button type="button"
+            role="tab"
+            id="tab-geral-{{ uid }}-{{ ts }}"
+            aria-controls="panel-geral-{{ uid }}-{{ ts }}"
+            aria-selected="true"
+            data-tab-target="panel-geral-{{ uid }}-{{ ts }}"
+            class="tab-btn px-3.5 py-2 text-xs font-semibold rounded-lg bg-paleta-600 text-white shadow-sm transition">
+      Dados gerais
+    </button>
+    <button type="button"
+            role="tab"
+            id="tab-perfil-{{ uid }}-{{ ts }}"
+            aria-controls="panel-perfil-{{ uid }}-{{ ts }}"
+            aria-selected="false"
+            data-tab-target="panel-perfil-{{ uid }}-{{ ts }}"
+            class="tab-btn px-3.5 py-2 text-xs font-medium rounded-lg text-paleta-300 hover:text-white hover:bg-paleta-800/60 transition">
+      Perfil e objeções
+    </button>
+    <button type="button"
+            role="tab"
+            id="tab-complemento-{{ uid }}-{{ ts }}"
+            aria-controls="panel-complemento-{{ uid }}-{{ ts }}"
+            aria-selected="false"
+            data-tab-target="panel-complemento-{{ uid }}-{{ ts }}"
+            class="tab-btn px-3.5 py-2 text-xs font-medium rounded-lg text-paleta-300 hover:text-white hover:bg-paleta-800/60 transition">
+      Complementos
+    </button>
+  </div>
+
+  <form method="post"
+        action="{{ form_action|default:request.path }}"
+        data-modal-form
+        class="bg-paleta-900/50 border border-paleta-800/80 rounded-xl p-4 sm:p-5 space-y-5">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="p-3 rounded-lg bg-rose-950/80 border border-rose-700/80 text-xs text-rose-200">
+        {{ form.non_field_errors|join:", " }}
+      </div>
+    {% endif %}
+
+    <!-- Aba 1: Dados gerais -->
+    <div id="panel-geral-{{ uid }}-{{ ts }}"
+         role="tabpanel"
+         aria-labelledby="tab-geral-{{ uid }}-{{ ts }}"
+         data-tab-panel
+         class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for campo in form %}
+        {% if campo.name != 'objecao' and campo.name != 'perfil_compra' and forloop.counter <= 6 %}
+          <div class="space-y-1">
+            <label for="{{ campo.id_for_label }}" class="block text-[11px] font-medium text-paleta-200">
+              {{ campo.label }}
+            </label>
+            {{ campo }}
+            {% if campo.errors %}
+              <span class="block text-[11px] text-rose-400" data-campo-erro>{{ campo.errors|join:", " }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Aba 2: Perfil e objeções -->
+    <div id="panel-perfil-{{ uid }}-{{ ts }}"
+         role="tabpanel"
+         aria-labelledby="tab-perfil-{{ uid }}-{{ ts }}"
+         data-tab-panel
+         class="hidden grid-cols-1 md:grid-cols-2 gap-4">
+      {% for campo in form %}
+        {% if campo.name == 'perfil_compra' or campo.name == 'objecao' %}
+          <div class="space-y-1 md:col-span-2">
+            <label for="{{ campo.id_for_label }}" class="block text-[11px] font-medium text-paleta-200">
+              {{ campo.label }}
+            </label>
+            {{ campo }}
+            {% if campo.errors %}
+              <span class="block text-[11px] text-rose-400" data-campo-erro>{{ campo.errors|join:", " }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Aba 3: Complementos -->
+    <div id="panel-complemento-{{ uid }}-{{ ts }}"
+         role="tabpanel"
+         aria-labelledby="tab-complemento-{{ uid }}-{{ ts }}"
+         data-tab-panel
+         class="hidden grid-cols-1 md:grid-cols-2 gap-4">
+      {% for campo in form %}
+        {% if campo.name != 'objecao' and campo.name != 'perfil_compra' and forloop.counter > 6 %}
+          <div class="space-y-1">
+            <label for="{{ campo.id_for_label }}" class="block text-[11px] font-medium text-paleta-200">
+              {{ campo.label }}
+            </label>
+            {{ campo }}
+            {% if campo.errors %}
+              <span class="block text-[11px] text-rose-400" data-campo-erro>{{ campo.errors|join:", " }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="pt-3 border-t border-paleta-800/80 flex justify-end gap-2">
+      <button type="button"
+              data-fechar-modal
+              class="px-4 py-2 text-xs font-medium text-paleta-200 bg-paleta-800/60 hover:bg-paleta-800 rounded-lg transition">
+        Cancelar
+      </button>
+      <button type="submit"
+              class="px-5 py-2 text-xs font-semibold text-white bg-paleta-600 hover:bg-paleta-500 rounded-lg shadow-sm transition">
+        Salvar
+      </button>
+    </div>
+  </form>
+</div>
+{% endwith %}

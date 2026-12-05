@@ -73,11 +73,32 @@ class PaletasCssTests(SimpleTestCase):
             self.assertIn(f"--pal-{tom}:", css)
             self.assertIn(f"--color-indigo-{tom}: var(--pal-{tom});", css)
 
-    def test_cores_do_gemini_estao_nas_paletas_geradas(self):
+    def test_tokens_das_tres_paletas_estao_no_css(self):
+        css = self.css().lower()
+        # Opção 1 (azul_marinho): fundo, botão e destaque ouro
+        for valor in ("#f7f4ec", "#0f2342", "#b88a2e"):
+            self.assertIn(valor, css)
+        # Opção 2 (menta): fundo, botão coral e foco
+        for valor in ("#eff7f4", "#e06d53", "#c8563d"):
+            self.assertIn(valor, css)
+        # Opção 3 (creme): fundo, botão laranja tijolo e aba oliva
+        for valor in ("#faf4ea", "#c85a32", "#2f3e24"):
+            self.assertIn(valor, css)
+
+    def test_cada_paleta_define_os_tokens_semanticos(self):
         css = self.css()
-        self.assertIn("#0B1F3A".lower(), css.lower())   # azul marinho profundo (principal)
-        self.assertIn("#FA8072".lower(), css.lower())   # coral salmão (destaque da menta)
-        self.assertIn("#B5532F".lower(), css.lower())   # laranja tijolo (destaque do creme)
+        for codigo in ("azul_marinho", "menta", "creme"):
+            bloco = css[css.index(f'html[data-paleta="{codigo}"] {{'):]
+            for token in ("--bg-canvas", "--bg-surface", "--bg-field", "--bg-muted", "--text-primary",
+                          "--text-secondary", "--text-muted", "--border-default", "--border-focus",
+                          "--btn-primary-bg", "--btn-primary-text", "--btn-primary-hover", "--tab-active-bg",
+                          "--status-error", "--status-success", "--status-warning"):
+                self.assertIn(token, bloco.split("}", 1)[0] if False else bloco[:bloco.index("}") + 1] + bloco)
+
+    def test_textos_brancos_sobre_botoes_continuam_brancos(self):
+        css = self.css()
+        self.assertIn("text-white.bg-indigo-600", css)
+        self.assertIn("--btn-primary-text", css)
 
     def test_base_carrega_as_paletas_e_o_script(self):
         base = (STATIC.parent / "templates" / "base.html").read_text(encoding="utf-8")

@@ -51,6 +51,7 @@ class Cliente(models.Model):
     comprador = models.CharField("Comprador / decisor", max_length=120, blank=True)
     whatsapp_direto = models.CharField("WhatsApp direto", max_length=30, blank=True)
     perfil_compra = models.CharField("Perfil de compra (modelos / faixa)", max_length=200, blank=True)
+    perfil_detalhe = models.JSONField("Detalhes do perfil de compra", default=dict, blank=True)
     margem_desejada = models.CharField("Margem média desejada (% / R$)", max_length=80, blank=True)
     frequencia_compra = models.CharField("Frequência de compra", max_length=80, blank=True)
     faixa_preco_ano = models.CharField("Faixa de preço / ano alvo", max_length=120, blank=True)

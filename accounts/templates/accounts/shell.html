@@ -27,11 +27,17 @@
       </a>
       {% endfor %}
     </nav>
+    <p class="px-4 py-2 text-[10px] text-indigo-400 group-[.is-collapsed]/sidebar:hidden">Versão: {{ versao_sistema }} · paleta: {{ paleta_usuario }}</p>
   </aside>
 
   <div class="flex-1 min-w-0 flex flex-col">
     <header class="h-16 px-4 sm:px-6 bg-indigo-900/40 border-b border-indigo-800/80 flex items-center justify-between gap-4">
-      <p class="text-xs text-indigo-300 truncate">{% block titulo_pagina %}Painel{% endblock %}</p>
+      <div class="flex items-center gap-3 min-w-0">
+        {% block navbar_left %}
+          <a href="{% url 'accounts:dashboard' %}" class="text-xs font-medium text-paleta-300 hover:text-white truncate">‹ Voltar ao painel</a>
+        {% endblock %}
+        <p class="text-xs text-indigo-300 truncate hidden md:block">{% block titulo_pagina %}Painel{% endblock %}</p>
+      </div>
       <div class="flex items-center gap-3 shrink-0">
         <a href="{% url 'accounts:minha_conta' %}" data-open-modal="{% url 'accounts:minha_conta' %}"
            class="text-right leading-tight rounded-lg px-2 py-1 hover:bg-indigo-800/60 transition" title="Minha conta">

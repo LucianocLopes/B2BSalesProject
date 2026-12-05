@@ -23,6 +23,9 @@
   --color-indigo-900: var(--pal-900);
   --color-indigo-950: var(--pal-950);
 }
+:root {
+  --border-focus: #818cf8;
+}
 html[data-paleta="indigo"] {
   --pal-50: #eef2ff;
   --pal-100: #e0e7ff;
@@ -48,17 +51,68 @@ html[data-paleta="indigo"] {
   --color-indigo-950: var(--pal-950);
 }
 html[data-paleta="azul_marinho"] {
-  --pal-50: #F5F0E1;
-  --pal-100: #dedbd0;
-  --pal-200: #babcb7;
-  --pal-300: #979c9e;
-  --pal-400: #747d85;
-  --pal-500: #d2b24c;
-  --pal-600: #C9A227;
-  --pal-700: #465364;
-  --pal-800: #2e3e53;
-  --pal-900: #1e3047;
-  --pal-950: #0B1F3A;
+  --pal-50: #0F1E36;
+  --pal-100: #0F1E36;
+  --pal-200: #3B4D6B;
+  --pal-300: #3B4D6B;
+  --pal-400: #6E7B91;
+  --pal-500: #1A3663;
+  --pal-600: #0F2342;
+  --pal-700: #CFC7B6;
+  --pal-800: #ECE6D8;
+  --pal-900: #FCFBF7;
+  --pal-950: #F7F4EC;
+  --color-indigo-50: var(--pal-50);
+  --color-indigo-100: var(--pal-100);
+  --color-indigo-200: var(--pal-200);
+  --color-indigo-300: var(--pal-300);
+  --color-indigo-400: var(--pal-400);
+  --color-indigo-500: var(--pal-500);
+  --color-indigo-600: var(--pal-600);
+  --color-indigo-700: var(--pal-700);
+  --color-indigo-800: var(--pal-800);
+  --color-indigo-900: var(--pal-900);
+  --color-indigo-950: var(--pal-950);
+}
+html[data-paleta="azul_marinho"] {
+  --bg-canvas: #F7F4EC;
+  --bg-surface: #FCFBF7;
+  --bg-field: #FFFFFF;
+  --bg-muted: #ECE6D8;
+  --text-primary: #0F1E36;
+  --text-secondary: #3B4D6B;
+  --text-muted: #6E7B91;
+  --border-default: #CFC7B6;
+  --border-focus: #B88A2E;
+  --btn-primary-bg: #0F2342;
+  --btn-primary-text: #FCFBF7;
+  --btn-primary-hover: #1A3663;
+  --btn-secondary-bg: #E8E1D1;
+  --tab-active-bg: #0F2342;
+  --accent: #B88A2E;
+  --accent-hover: #9A7121;
+  --status-error: #B42318;
+  --status-error-bg: #FEF3F2;
+  --status-success: #166534;
+  --status-success-bg: #F0FDF4;
+  --status-warning: #9A6700;
+  --status-warning-bg: #FFFBEB;
+}
+html[data-paleta="azul_marinho"] body { background-color: var(--bg-canvas); color: var(--text-primary); }
+html[data-paleta="azul_marinho"] .text-white { color: var(--text-primary); }
+html[data-paleta="azul_marinho"] .text-white.bg-indigo-600, html[data-paleta="azul_marinho"] .text-white.bg-indigo-500, html[data-paleta="azul_marinho"] .text-white.bg-indigo-700 { color: var(--btn-primary-text); }
+html[data-paleta="menta"] {
+  --pal-50: #0B172A;
+  --pal-100: #0B172A;
+  --pal-200: #243B5A;
+  --pal-300: #243B5A;
+  --pal-400: #5E738E;
+  --pal-500: #C8563D;
+  --pal-600: #E06D53;
+  --pal-700: #BDD6CE;
+  --pal-800: #DFEFE9;
+  --pal-900: #F9FCFB;
+  --pal-950: #EFF7F4;
   --color-indigo-50: var(--pal-50);
   --color-indigo-100: var(--pal-100);
   --color-indigo-200: var(--pal-200);
@@ -72,17 +126,44 @@ html[data-paleta="azul_marinho"] {
   --color-indigo-950: var(--pal-950);
 }
 html[data-paleta="menta"] {
-  --pal-50: #191970;
-  --pal-100: #2b2f7c;
-  --pal-200: #464f8d;
-  --pal-300: #62709e;
-  --pal-400: #7d90af;
-  --pal-500: #cd6b72;
-  --pal-600: #FA8072;
-  --pal-700: #a2bcc6;
-  --pal-800: #b4d1d2;
-  --pal-900: #c0e1da;
-  --pal-950: #CFF2E3;
+  --bg-canvas: #EFF7F4;
+  --bg-surface: #F9FCFB;
+  --bg-field: #FFFFFF;
+  --bg-muted: #DFEFE9;
+  --text-primary: #0B172A;
+  --text-secondary: #243B5A;
+  --text-muted: #5E738E;
+  --border-default: #BDD6CE;
+  --border-focus: #E06D53;
+  --btn-primary-bg: #E06D53;
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-hover: #C8563D;
+  --btn-secondary-bg: #E4F1EC;
+  --tab-active-bg: #0B172A;
+  --accent: #E06D53;
+  --accent-hover: #C8563D;
+  --status-error: #B91C1C;
+  --status-error-bg: #FEF2F2;
+  --status-success: #0F766E;
+  --status-success-bg: #F0FDFA;
+  --status-warning: #B45309;
+  --status-warning-bg: #FFFBEB;
+}
+html[data-paleta="menta"] body { background-color: var(--bg-canvas); color: var(--text-primary); }
+html[data-paleta="menta"] .text-white { color: var(--text-primary); }
+html[data-paleta="menta"] .text-white.bg-indigo-600, html[data-paleta="menta"] .text-white.bg-indigo-500, html[data-paleta="menta"] .text-white.bg-indigo-700 { color: var(--btn-primary-text); }
+html[data-paleta="creme"] {
+  --pal-50: #1E2918;
+  --pal-100: #1E2918;
+  --pal-200: #394A2E;
+  --pal-300: #394A2E;
+  --pal-400: #6E7866;
+  --pal-500: #A94724;
+  --pal-600: #C85A32;
+  --pal-700: #D5C9B4;
+  --pal-800: #EFE6D5;
+  --pal-900: #FDFBF7;
+  --pal-950: #FAF4EA;
   --color-indigo-50: var(--pal-50);
   --color-indigo-100: var(--pal-100);
   --color-indigo-200: var(--pal-200);
@@ -96,26 +177,29 @@ html[data-paleta="menta"] {
   --color-indigo-950: var(--pal-950);
 }
 html[data-paleta="creme"] {
-  --pal-50: #556B2F;
-  --pal-100: #65773d;
-  --pal-200: #7d8953;
-  --pal-300: #959b69;
-  --pal-400: #aeac7e;
-  --pal-500: #a2582f;
-  --pal-600: #B5532F;
-  --pal-700: #cec49b;
-  --pal-800: #ded0a9;
-  --pal-900: #e9d8b3;
-  --pal-950: #F6E2BF;
-  --color-indigo-50: var(--pal-50);
-  --color-indigo-100: var(--pal-100);
-  --color-indigo-200: var(--pal-200);
-  --color-indigo-300: var(--pal-300);
-  --color-indigo-400: var(--pal-400);
-  --color-indigo-500: var(--pal-500);
-  --color-indigo-600: var(--pal-600);
-  --color-indigo-700: var(--pal-700);
-  --color-indigo-800: var(--pal-800);
-  --color-indigo-900: var(--pal-900);
-  --color-indigo-950: var(--pal-950);
+  --bg-canvas: #FAF4EA;
+  --bg-surface: #FDFBF7;
+  --bg-field: #FFFFFF;
+  --bg-muted: #EFE6D5;
+  --text-primary: #1E2918;
+  --text-secondary: #394A2E;
+  --text-muted: #6E7866;
+  --border-default: #D5C9B4;
+  --border-focus: #C85A32;
+  --btn-primary-bg: #C85A32;
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-hover: #A94724;
+  --btn-secondary-bg: #EAE0CE;
+  --tab-active-bg: #2F3E24;
+  --accent: #C85A32;
+  --accent-hover: #A94724;
+  --status-error: #A61B1B;
+  --status-error-bg: #FEF2F2;
+  --status-success: #2D6A3E;
+  --status-success-bg: #F2FBF5;
+  --status-warning: #B45309;
+  --status-warning-bg: #FFFBEB;
 }
+html[data-paleta="creme"] body { background-color: var(--bg-canvas); color: var(--text-primary); }
+html[data-paleta="creme"] .text-white { color: var(--text-primary); }
+html[data-paleta="creme"] .text-white.bg-indigo-600, html[data-paleta="creme"] .text-white.bg-indigo-500, html[data-paleta="creme"] .text-white.bg-indigo-700 { color: var(--btn-primary-text); }

@@ -6,9 +6,11 @@ app_name = "crm"
 
 urlpatterns = [
     path("", views.lista, name="lista"),
-    path("nova/", views.criar, name="nova"),
+    path("clientes/", views.cliente_lista, name="cliente_lista"),
+    path("clientes/novo/", views.cliente_form, name="nova"),
+    path("clientes/<int:pk>/", views.cliente_detalhe, name="cliente_detalhe"),
+    path("clientes/<int:pk>/editar/", views.cliente_form, name="editar"),
     path("<int:pk>/", views.detalhe, name="detalhe"),
-    path("<int:pk>/editar/", views.editar, name="editar"),
     path("<int:pk>/interacao/", views.registrar_interacao, name="interacao"),
     path("<int:cliente_pk>/socios/novo/", views.socio_novo, name="socio_novo"),
     path("socios/<int:pk>/editar/", views.socio_editar, name="socio_editar"),

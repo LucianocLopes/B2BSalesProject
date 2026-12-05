@@ -1,0 +1,146 @@
+{% extends "crm/index.html" %}
+{% block title %}{{ titulo|default:cliente.nome_fantasia|default:cliente.razao_social }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl space-y-4">
+  <!-- Cabeçalho -->
+  <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-indigo-800">
+    <div>
+      <h4 class="text-base font-bold text-white tracking-tight">
+        {{ cliente.nome_fantasia|default:cliente.razao_social }}
+      </h4>
+      <p class="text-[11px] text-indigo-300">
+        {{ cliente.razao_social }}{% if cliente.cnpj %} • CNPJ: {{ cliente.cnpj }}{% endif %}
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="{% url 'crm:lista' %}"
+         class="px-3 py-1.5 text-xs font-medium text-indigo-200 bg-indigo-900/70 hover:bg-indigo-800 border border-indigo-700/80 rounded-lg transition">
+        ← Voltar à lista
+      </a>
+      <a href="{% url 'crm:editar' cliente.pk %}"
+         class="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">
+        Editar
+      </a>
+    </div>
+  </div>
+
+  <!-- Dados da Empresa e Contato -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <section class="bg-indigo-900/50 border border-indigo-800/80 rounded-xl p-4 space-y-3">
+      <h5 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Identificação e Contato</h5>
+      <dl class="space-y-2 text-xs">
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">Razão Social</dt>
+          <dd class="font-medium text-white text-right">{{ cliente.razao_social|default:"—" }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">Nome Fantasia</dt>
+          <dd class="font-medium text-white text-right">{{ cliente.nome_fantasia|default:"—" }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">CNPJ</dt>
+          <dd class="font-medium text-white text-right">{{ cliente.cnpj|default:"—" }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">Telefone / WhatsApp</dt>
+          <dd class="font-medium text-white text-right">{{ cliente.telefone|default:"—" }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">E-mail</dt>
+          <dd class="font-medium text-white text-right break-all">{{ cliente.email|default:"—" }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="bg-indigo-900/50 border border-indigo-800/80 rounded-xl p-4 space-y-3">
+      <h5 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Endereço</h5>
+      <dl class="space-y-2 text-xs">
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">CEP</dt>
+          <dd class="font-medium text-white text-right">{{ cliente.cep|default:"—" }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">Logradouro</dt>
+          <dd class="font-medium text-white text-right">
+            {{ cliente.endereco|default:"—" }}{% if cliente.numero %}, {{ cliente.numero }}{% endif %}
+          </dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">Complemento</dt>
+          <dd class="font-medium text-white text-right">{{ cliente.complemento|default:"—" }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">Bairro</dt>
+          <dd class="font-medium text-white text-right">{{ cliente.bairro|default:"—" }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-indigo-300">Cidade / UF</dt>
+          <dd class="font-medium text-white text-right">
+            {% if cliente.cidade or cliente.uf %}
+              {{ cliente.cidade }}{% if cliente.cidade and cliente.uf %} / {% endif %}{{ cliente.uf }}
+            {% else %}
+              —
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <!-- Perfil de Compra -->
+  <section class="bg-indigo-900/50 border border-indigo-800/80 rounded-xl p-4 space-y-4">
+    <h5 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Perfil de Compra</h5>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+      <div class="bg-indigo-950/60 border border-indigo-800/70 rounded-lg p-3">
+        <span class="block text-[11px] text-indigo-300">Faixa de Valores</span>
+        <span class="font-semibold text-white">{{ cliente.get_faixa_valor_display|default:cliente.faixa_valor|default:"—" }}</span>
+      </div>
+
+      <div class="bg-indigo-950/60 border border-indigo-800/70 rounded-lg p-3">
+        <span class="block text-[11px] text-indigo-300">Frequência Mensal de Compra</span>
+        <span class="font-semibold text-white">{{ cliente.get_frequencia_mensal_display|default:cliente.frequencia_mensal|default:"—" }}</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+      <div class="space-y-1.5">
+        <span class="block text-[11px] text-indigo-300">Modelos</span>
+        {% if cliente.modelos %}
+          <div class="flex flex-wrap gap-1.5">
+            {% for item in cliente.modelos %}
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-950 border border-indigo-700 text-indigo-100 font-medium">
+                {{ item }}
+              </span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <span class="text-indigo-300">—</span>
+        {% endif %}
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="block text-[11px] text-indigo-300">Faixa de Ano</span>
+        {% if cliente.faixa_ano %}
+          <div class="flex flex-wrap gap-1.5">
+            {% for ano in cliente.faixa_ano %}
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-950 border border-indigo-700 text-indigo-100 font-medium">
+                {{ ano }}
+              </span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <span class="text-indigo-300">—</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="space-y-1 pt-2 border-t border-indigo-800/70">
+      <span class="block text-[11px] text-indigo-300">Observações sobre necessidades / objetivos</span>
+      <p class="text-xs text-white whitespace-pre-line">{{ cliente.perfil_compra|default:"Nenhuma observação registrada." }}</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

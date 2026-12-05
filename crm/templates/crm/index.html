@@ -1,0 +1,32 @@
+{% block sidebar_extra %}
+  {% url 'accounts:dashboard' as url_dashboard %}
+  {% url 'crm:lista' as url_crm %}
+  {% url 'stok:propostas' as url_propostas %}
+
+  <a href="{{ url_dashboard }}" title="Painel"
+     class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium transition
+            {% if request.path == url_dashboard %}bg-paleta-600 text-white shadow-sm{% else %}text-paleta-200 hover:bg-paleta-800/60 hover:text-white{% endif %}">
+    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-10.5z"/>
+    </svg>
+    <span class="whitespace-nowrap group-[.is-collapsed]/sidebar:hidden">Painel</span>
+  </a>
+
+  <a href="{{ url_crm }}" title="CRM"
+     class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium transition
+            {% if request.path|slice:":5" == '/crm/' %}bg-paleta-600 text-white shadow-sm{% else %}text-paleta-200 hover:bg-paleta-800/60 hover:text-white{% endif %}">
+    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 10-6 0"/>
+    </svg>
+    <span class="whitespace-nowrap group-[.is-collapsed]/sidebar:hidden">CRM</span>
+  </a>
+
+  <a href="{{ url_propostas }}" title="Propostas"
+     class="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-medium transition
+            {% if request.path == url_propostas %}bg-paleta-600 text-white shadow-sm{% else %}text-paleta-200 hover:bg-paleta-800/60 hover:text-white{% endif %}">
+    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+    </svg>
+    <span class="whitespace-nowrap group-[.is-collapsed]/sidebar:hidden">Propostas</span>
+  </a>
+{% endblock %}

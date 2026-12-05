@@ -1,8 +1,11 @@
-"""Gera static/css/paletas.css a partir das paletas do sistema.
+"""Gera static/css/paletas.css a partir dos tokens de cada paleta.
 
-Cada paleta define três cores: principal (60%, fundo), secundária (30%, texto e contraste) e destaque (10%,
-botões e itens ativos). Os tons 50 a 950 da escala do Tailwind são interpolados entre elas. Para trocar uma
-cor, altere PALETAS abaixo e rode: python tools/gerar_paletas.py
+Fonte única: PALETAS abaixo. Cada paleta define os tokens semânticos de página e formulário (fundos, textos,
+bordas, botões, abas, destaques e feedbacks). A escala de cores do Tailwind (índigo) é mapeada para esses
+tokens, para que as telas existentes passem a usar a paleta escolhida sem reescrever os templates.
+
+As três paletas são claras; por isso a escala é invertida: o tom mais claro é o texto e o mais escuro é o fundo.
+Para ajustar uma cor, altere o valor aqui e rode: python tools/gerar_paletas.py
 """
 from pathlib import Path
 
@@ -10,61 +13,78 @@ from pathlib import Path
 INDIGO = {50: "#eef2ff", 100: "#e0e7ff", 200: "#c7d2fe", 300: "#a5b4fc", 400: "#818cf8", 500: "#6366f1",
           600: "#4f46e5", 700: "#4338ca", 800: "#3730a3", 900: "#312e81", 950: "#1e1b4b"}
 
-# Valores aproximados das cores descritas pelo usuário. Ajuste os hexadecimais aqui se necessário.
 PALETAS = {
-    "azul_marinho": {"nome": "Azul marinho, marfim e ouro antigo",
-                     "principal": "#0B1F3A", "secundaria": "#F5F0E1", "destaque": "#C9A227"},
-    "menta": {"nome": "Menta pálida, azul meia-noite e coral salmão",
-              "principal": "#CFF2E3", "secundaria": "#191970", "destaque": "#FA8072"},
-    "creme": {"nome": "Creme quente, oliva profundo e laranja tijolo",
-              "principal": "#F6E2BF", "secundaria": "#556B2F", "destaque": "#B5532F"},
+    "azul_marinho": {  # Opção 1 — Editorial clássico
+        "bg-canvas": "#F7F4EC", "bg-surface": "#FCFBF7", "bg-field": "#FFFFFF", "bg-muted": "#ECE6D8",
+        "text-primary": "#0F1E36", "text-secondary": "#3B4D6B", "text-muted": "#6E7B91",
+        "border-default": "#CFC7B6", "border-focus": "#B88A2E",
+        "btn-primary-bg": "#0F2342", "btn-primary-text": "#FCFBF7", "btn-primary-hover": "#1A3663",
+        "btn-secondary-bg": "#E8E1D1", "tab-active-bg": "#0F2342",
+        "accent": "#B88A2E", "accent-hover": "#9A7121",
+        "status-error": "#B42318", "status-error-bg": "#FEF3F2",
+        "status-success": "#166534", "status-success-bg": "#F0FDF4",
+        "status-warning": "#9A6700", "status-warning-bg": "#FFFBEB",
+    },
+    "menta": {  # Opção 2 — Moderno e fresco
+        "bg-canvas": "#EFF7F4", "bg-surface": "#F9FCFB", "bg-field": "#FFFFFF", "bg-muted": "#DFEFE9",
+        "text-primary": "#0B172A", "text-secondary": "#243B5A", "text-muted": "#5E738E",
+        "border-default": "#BDD6CE", "border-focus": "#E06D53",
+        "btn-primary-bg": "#E06D53", "btn-primary-text": "#FFFFFF", "btn-primary-hover": "#C8563D",
+        "btn-secondary-bg": "#E4F1EC", "tab-active-bg": "#0B172A",
+        "accent": "#E06D53", "accent-hover": "#C8563D",
+        "status-error": "#B91C1C", "status-error-bg": "#FEF2F2",
+        "status-success": "#0F766E", "status-success-bg": "#F0FDFA",
+        "status-warning": "#B45309", "status-warning-bg": "#FFFBEB",
+    },
+    "creme": {  # Opção 3 — Orgânico e acolhedor
+        "bg-canvas": "#FAF4EA", "bg-surface": "#FDFBF7", "bg-field": "#FFFFFF", "bg-muted": "#EFE6D5",
+        "text-primary": "#1E2918", "text-secondary": "#394A2E", "text-muted": "#6E7866",
+        "border-default": "#D5C9B4", "border-focus": "#C85A32",
+        "btn-primary-bg": "#C85A32", "btn-primary-text": "#FFFFFF", "btn-primary-hover": "#A94724",
+        "btn-secondary-bg": "#EAE0CE", "tab-active-bg": "#2F3E24",
+        "accent": "#C85A32", "accent-hover": "#A94724",
+        "status-error": "#A61B1B", "status-error-bg": "#FEF2F2",
+        "status-success": "#2D6A3E", "status-success-bg": "#F2FBF5",
+        "status-warning": "#B45309", "status-warning-bg": "#FFFBEB",
+    },
 }
 
-PESOS = {950: ("principal", 0.0), 900: ("principal", 0.08), 800: ("principal", 0.15), 700: ("principal", 0.25),
-         400: ("principal", 0.45), 300: ("principal", 0.60), 200: ("principal", 0.75), 100: ("principal", 0.90),
-         50: ("principal", 1.0)}
+# Escala do Tailwind (índigo) -> tokens semânticos (sentido invertido: paletas claras).
+MAPA_ESCALA = {950: "bg-canvas", 900: "bg-surface", 800: "bg-muted", 700: "border-default",
+               600: "btn-primary-bg", 500: "btn-primary-hover", 400: "text-muted",
+               300: "text-secondary", 200: "text-secondary", 100: "text-primary", 50: "text-primary"}
 
 
-def _rgb(hexa):
-    h = hexa.lstrip("#")
-    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+def _tokens_css(tokens):
+    return [f"  --{nome}: {cor};" for nome, cor in tokens.items()]
 
 
-def _hex(rgb):
-    return "#" + "".join(f"{round(c):02x}" for c in rgb)
-
-
-def _mix(a, b, t):
-    ra, rb = _rgb(a), _rgb(b)
-    return _hex(tuple(ra[i] + (rb[i] - ra[i]) * t for i in range(3)))
-
-
-def escala(paleta):
-    p, s, d = paleta["principal"], paleta["secundaria"], paleta["destaque"]
-    tons = {600: d, 500: _mix(d, s, 0.2)}
-    for tom, (_, t) in PESOS.items():
-        tons[tom] = _mix(p, s, t)
-    tons[950] = p
-    tons[50] = s
-    return tons
-
-
-def _bloco(seletor, tons):
-    """Define a escala com a variável própria (--pal-*) e a variável que o Tailwind usa (--color-indigo-*).
-    O seletor html[data-paleta] tem mais especificidade que :root, então vale mesmo com o Tailwind carregado depois."""
+def _bloco_escala(seletor, escala):
+    """Escala --pal-N (usada por app.css) e --color-indigo-N (usada pelo Tailwind)."""
     linhas = [f"{seletor} {{"]
-    linhas += [f"  --pal-{tom}: {cor};" for tom, cor in sorted(tons.items())]
-    linhas += [f"  --color-indigo-{tom}: var(--pal-{tom});" for tom in sorted(tons)]
+    linhas += [f"  --pal-{tom}: {cor};" for tom, cor in sorted(escala.items())]
+    linhas += [f"  --color-indigo-{tom}: var(--pal-{tom});" for tom in sorted(escala)]
     linhas.append("}")
     return linhas
 
 
 def gerar():
     linhas = ["/* Gerado por tools/gerar_paletas.py. Não edite à mão. */"]
-    linhas += _bloco(":root", INDIGO)
-    for codigo, paleta in [("indigo", None)] + list(PALETAS.items()):
-        tons = INDIGO if paleta is None else escala(paleta)
-        linhas += _bloco(f'html[data-paleta="{codigo}"]', tons)
+    linhas += _bloco_escala(":root", INDIGO)
+    linhas += [":root {", "  --border-focus: #818cf8;", "}"]
+    linhas += _bloco_escala('html[data-paleta="indigo"]', INDIGO)
+    for codigo, tokens in PALETAS.items():
+        seletor = f'html[data-paleta="{codigo}"]'
+        escala = {tom: tokens[nome] for tom, nome in MAPA_ESCALA.items()}
+        linhas += _bloco_escala(seletor, escala)
+        linhas += [f"{seletor} {{"] + _tokens_css(tokens) + ["}"]
+        linhas += [
+            f"{seletor} body {{ background-color: var(--bg-canvas); color: var(--text-primary); }}",
+            f"{seletor} .text-white {{ color: var(--text-primary); }}",
+            (f"{seletor} .text-white.bg-indigo-600, {seletor} .text-white.bg-indigo-500, "
+             f"{seletor} .text-white.bg-indigo-700 {{ color: var(--btn-primary-text); }}"),
+        ]
+    # índigo padrão: botões e textos brancos continuam como antes (sem sobrescrita)
     return "\n".join(linhas) + "\n"
 
 

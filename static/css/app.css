@@ -13,7 +13,7 @@
 .aba-btn:focus-visible { outline: 2px solid var(--pal-300); outline-offset: 2px; }
 
 /* Campos dos formulários de métrica */
-.campo-metrica:focus { outline: none; border-color: var(--pal-400); }
+.campo-metrica:focus { outline: none; border-color: var(--border-focus, #818cf8); }
 
 /* Mensagens rápidas (toasts) */
 .aviso-item { animation: aviso-entrar 0.2s ease-out; }
@@ -46,3 +46,20 @@
 
 /* Garante que elementos com o atributo hidden fiquem ocultos, mesmo com classes de display (ex.: flex) */
 [hidden] { display: none !important; }
+
+
+@layer base {
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  /* Garante que SVGs sem dimensões explícitas não virem gigantes */
+  svg:not([class*="w-"]):not([class*="h-"]) {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+}

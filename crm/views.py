@@ -1,9 +1,14 @@
 from django.contrib import messages
+from django.http import JsonResponse
+from django.urls import reverse
 from accounts.permissoes import acesso_app
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from .forms import ClienteForm
+from .models import Cliente
+
 
 from .cadencia import CADENCIA, proximo_passo
 from .forms import ClienteDocumentoForm, ClienteForm, ContatoDecisorForm, InteracaoForm, SocioForm
@@ -34,27 +39,45 @@ def lista(request):
         "etapa": etapa, "q": q})
 
 
-@acesso_app("crm")
-def criar(request):
-    form = ClienteForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        cliente = form.save(commit=False)
-        cliente.responsavel = request.user
-        cliente.save()
-        messages.success(request, f"Cliente “{cliente.nome}” cadastrada.")
-        return redirect("crm:detalhe", pk=cliente.pk)
-    return render(request, "crm/form.html", {"form": form, "titulo": "Nova cliente"})
+# @acesso_app("crm")
+# def criar(request):
+#     form = ClienteForm(request.POST or None)
+#     if request.method == "POST" and form.is_valid():
+#         cliente = form.save(commit=False)
+#         cliente.responsavel = request.user
+#         cliente.save()
+#         messages.success(request, f"Cliente “{cliente.nome}” cadastrada.")
+#         return redirect("crm:detalhe", pk=cliente.pk)
+#     return render(request, "crm/form.html", {"form": form, "titulo": "Nova cliente"})
 
 
-@acesso_app("crm")
-def editar(request, pk):
-    cliente = get_object_or_404(Cliente, pk=pk)
-    form = ClienteForm(request.POST or None, instance=cliente)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Cadastro atualizado.")
-        return redirect("crm:detalhe", pk=cliente.pk)
-    return render(request, "crm/form.html", {"form": form, "titulo": f"Editar · {cliente.nome}", "cliente": cliente})
+# @acesso_app("crm")
+# def editar(request, pk):
+#     cliente = get_object_or_404(Cliente, pk=pk)
+#     form = ClienteForm(request.POST or None, instance=cliente)
+#     if request.method == "POST" and form.is_valid():
+#         form.save()
+#         messages.success(request, "Cadastro atualizado.")
+#         return redirect("crm:detalhe", pk=cliente.pk)
+#     return render(request, "crm/form.html", {"form": form, "titulo": f"Editar · {cliente.nome}", "cliente": cliente})
+
+
+# @acesso_app("crm")
+# def detalhe(request, pk):
+#     cliente = get_object_or_404(Cliente, pk=pk)
+#     return render(request, "crm/detalhe.html", {
+#         "e": cliente,
+#         "interacoes": cliente.interacoes.select_related("usuario")[:50],
+#         "form": InteracaoForm(),
+#         "passo": proximo_passo(cliente.contatos_feitos),
+#         "cadencia_total": len(CADENCIA),
+#         "socios": cliente.socios.all(),
+#         "decisores": cliente.decisores.all(),
+#         "participacao": _participacao(cliente),
+#         "documentos": cliente.documentos.all(),
+#         "propostas": _propostas_do_cliente(cliente),
+#     })
+
 
 
 @acesso_app("crm")
@@ -239,3 +262,85 @@ def decisor_excluir(request, pk):
     decisor.delete()
     messages.success(request, "Contato decisor removido.")
     return redirect("crm:detalhe", pk=cliente_pk)
+
+
+
+@acesso_app("crm")
+def cliente_form_modal(request, pk=None):
+    cliente = get_object_or_404(Cliente, pk=pk) if pk else None
+    form = ClienteForm(request.POST or None, instance=cliente)
+
+    if request.method == "POST" and form.is_valid():
+        cliente = form.save(commit=False)
+        if cliente.pk is None:
+            cliente.responsavel = request.user
+        cliente.save()
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return JsonResponse({"ok": True, "redirect_url": reverse("crm:cliente_detalhe", args=[cliente.pk])})
+        return redirect("crm:detalhe", pk=cliente.pk)
+
+    contexto = {
+        "form": form,
+        "cliente": cliente,
+        "titulo": "Editar cliente" if cliente else "Novo cliente",
+        "form_action": request.path,
+        "modal_uid": f"cliente-{pk or 'novo'}",
+    }
+
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return render(request, "crm/_cliente_form_abas_modal.html", contexto)
+
+    return render(request, "crm/cliente_form_abas.html", contexto)
+
+
+@acesso_app("crm")
+def cliente_lista(request):
+    clientes = Cliente.objects.order_by("-id")
+    return render(
+        request,
+        "crm/cliente_lista.html",
+        {
+            "titulo": "Clientes CRM",
+            "clientes": clientes,
+        },
+    )
+
+
+@acesso_app("crm")
+def cliente_detalhe(request, pk):
+    cliente = get_object_or_404(Cliente, pk=pk)
+    return render(
+        request,
+        "crm/cliente_detalhe.html",
+        {
+            "titulo": cliente.nome_fantasia or cliente.razao_social,
+            "cliente": cliente,
+        },
+    )
+
+
+@acesso_app("crm")
+def cliente_form(request, pk=None):
+    cliente = get_object_or_404(Cliente, pk=pk) if pk else None
+    form = ClienteForm(request.POST or None, instance=cliente)
+
+    if request.method == "POST":
+        if form.is_valid():
+            cliente = form.save(commit=False)
+            if cliente.pk is None:
+                cliente.responsavel = request.user
+            cliente.save()
+            acao = "atualizado" if pk else "cadastrado"
+            messages.success(request, f"Cliente {acao} com sucesso.")
+            return redirect("crm:detalhe", pk=cliente.pk)
+        messages.error(request, "Verifique os campos destacados antes de salvar.")
+
+    return render(
+        request,
+        "crm/form.html",
+        {
+            "titulo": "Editar cliente" if cliente else "Novo cliente",
+            "form": form,
+            "cliente": cliente,
+        },
+    )

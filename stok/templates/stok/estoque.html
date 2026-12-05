@@ -2,6 +2,9 @@
 {% load humanize static %}
 
 {% block content_stok %}
+<div class="flex justify-end mb-3">
+  <a href="{% url 'stok:estoque_pdf' %}" title="Exportar PDF" class="px-3 py-1.5 text-xs font-medium text-indigo-200 bg-indigo-950/70 border border-indigo-700 hover:bg-indigo-600 hover:text-white rounded-lg transition"><span>Exportar PDF</span></a>
+</div>
 
 <!-- Fundo padrão da página em azul índigo escuro -->
 <div class="bg-indigo-950 p-3 sm:p-2 text-indigo-100">

@@ -1,24 +1,571 @@
-{% extends "stok/index.html" %}
+{% extends "crm/index.html" %}
 {% block title %}{{ titulo }}{% endblock %}
 
-{% block content_stok %}
-<div class="max-w-4xl space-y-4">
+{% block content %}
+<div class="max-w-4xl space-y-4" data-wizard>
+  <!-- Cabeçalho -->
   <div class="flex items-start justify-between gap-3 pb-3 border-b border-indigo-800">
-    <h4 class="text-base font-bold text-white tracking-tight">{{ titulo }}</h4>
-    <a href="{% if cliente %}{% url 'crm:detalhe' cliente.pk %}{% else %}{% url 'crm:lista' %}{% endif %}" class="text-xs text-indigo-300 hover:text-white hover:underline">Cancelar</a>
-  </div>
-  <form method="post" class="bg-indigo-900/50 border border-indigo-800/80 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-    {% csrf_token %}
-    {% for campo in form %}
-    <div class="space-y-1 {% if campo.name == 'objecao' or campo.name == 'perfil_compra' %}md:col-span-2{% endif %}">
-      <label for="{{ campo.id_for_label }}" class="block text-[11px] font-medium text-indigo-200">{{ campo.label }}</label>
-      {{ campo }}
-      {% if campo.errors %}<span class="block text-[11px] text-rose-400">{{ campo.errors|join:", " }}</span>{% endif %}
+    <div>
+      <h4 class="text-base font-bold text-white tracking-tight">{{ titulo }}</h4>
+      <p id="wizard-subtitulo" class="text-[11px] text-indigo-300">Etapa 1 de 4 — Identificação da Empresa</p>
     </div>
-    {% endfor %}
-    <div class="md:col-span-2 flex justify-end">
-      <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">Salvar</button>
+    <div class="flex items-center gap-3">
+      <span id="wizard-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-900/80 border border-indigo-700 text-indigo-200">
+        25% concluído
+      </span>
+      <a href="{% if cliente %}{% url 'crm:detalhe' cliente.pk %}{% else %}{% url 'crm:lista' %}{% endif %}"
+         class="text-xs text-indigo-300 hover:text-white hover:underline">
+        Cancelar
+      </a>
+    </div>
+  </div>
+
+  <!-- Barra de progresso e etapas -->
+  <div class="bg-indigo-900/50 border border-indigo-800/80 rounded-xl p-3.5 space-y-3">
+    <div class="w-full h-1.5 bg-indigo-950 rounded-full overflow-hidden">
+      <div id="wizard-barra" class="h-full bg-indigo-500 transition-all duration-300" style="width: 25%"></div>
+    </div>
+
+    <ol class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]" aria-label="Etapas do cadastro">
+      <li data-step-indicador="1" class="flex items-center gap-2 font-semibold text-white">
+        <span class="w-5 h-5 rounded-full flex items-center justify-center bg-indigo-600 text-white text-[10px] shrink-0">1</span>
+        <span class="truncate">Empresa</span>
+      </li>
+      <li data-step-indicador="2" class="flex items-center gap-2 font-medium text-indigo-300">
+        <span class="w-5 h-5 rounded-full flex items-center justify-center bg-indigo-950 border border-indigo-700 text-[10px] shrink-0">2</span>
+        <span class="truncate">Endereço</span>
+      </li>
+      <li data-step-indicador="3" class="flex items-center gap-2 font-medium text-indigo-300">
+        <span class="w-5 h-5 rounded-full flex items-center justify-center bg-indigo-950 border border-indigo-700 text-[10px] shrink-0">3</span>
+        <span class="truncate">Contato</span>
+      </li>
+      <li data-step-indicador="4" class="flex items-center gap-2 font-medium text-indigo-300">
+        <span class="w-5 h-5 rounded-full flex items-center justify-center bg-indigo-950 border border-indigo-700 text-[10px] shrink-0">4</span>
+        <span class="truncate">Perfil de Compra</span>
+      </li>
+    </ol>
+  </div>
+
+  <!-- Formulário Django -->
+  <form id="form-crm-wizard" method="post" novalidate
+        class="bg-indigo-900/50 border border-indigo-800/80 rounded-xl p-4 sm:p-5 space-y-5">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="p-3 rounded-lg bg-rose-950/80 border border-rose-700/80 text-xs text-rose-200">
+        {{ form.non_field_errors|join:", " }}
+      </div>
+    {% endif %}
+
+    <!-- ETAPA 1: RAZÃO SOCIAL, CNPJ, NOME FANTASIA -->
+    <section data-step="1" data-titulo="Etapa 1 de 4 — Identificação da Empresa" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="space-y-1 md:col-span-2">
+        <label for="id_razao_social" class="block text-[11px] font-medium text-indigo-200">Razão Social *</label>
+        <input type="text" id="id_razao_social" name="razao_social" required minlength="3"
+               value="{{ form.razao_social.value|default_if_none:'' }}"
+               placeholder="Ex.: Auto Comercial Exemplo Ltda"
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.razao_social.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.razao_social.errors|join:", " }}
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <label for="id_cnpj" class="block text-[11px] font-medium text-indigo-200">CNPJ *</label>
+        <input type="text" id="id_cnpj" name="cnpj" required inputmode="numeric" maxlength="18"
+               value="{{ form.cnpj.value|default_if_none:'' }}"
+               placeholder="00.000.000/0000-00"
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.cnpj.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.cnpj.errors|join:", " }}
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <label for="id_nome_fantasia" class="block text-[11px] font-medium text-indigo-200">Nome Fantasia *</label>
+        <input type="text" id="id_nome_fantasia" name="nome_fantasia" required minlength="2"
+               value="{{ form.nome_fantasia.value|default_if_none:'' }}"
+               placeholder="Ex.: Exemplo Veículos"
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.nome_fantasia.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.nome_fantasia.errors|join:", " }}
+        </span>
+      </div>
+    </section>
+
+    <!-- ETAPA 2: CEP E ENDEREÇO -->
+    <section data-step="2" data-titulo="Etapa 2 de 4 — Endereço" class="hidden grid-cols-1 md:grid-cols-6 gap-4">
+      <div class="space-y-1 md:col-span-2">
+        <label for="id_cep" class="block text-[11px] font-medium text-indigo-200">CEP *</label>
+        <div class="relative">
+          <input type="text" id="id_cep" name="cep" required inputmode="numeric" maxlength="9"
+                 value="{{ form.cep.value|default_if_none:'' }}"
+                 placeholder="00000-000"
+                 class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+          <span id="cep-status" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-indigo-300">
+            Buscando...
+          </span>
+        </div>
+        <span class="block text-[11px] text-rose-400 {% if not form.cep.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.cep.errors|join:", " }}
+        </span>
+      </div>
+
+      <div class="space-y-1 md:col-span-4">
+        <label for="id_endereco" class="block text-[11px] font-medium text-indigo-200">Endereço *</label>
+        <input type="text" id="id_endereco" name="endereco" required
+               value="{{ form.endereco.value|default_if_none:'' }}"
+               placeholder="Rua, Avenida, Logradouro..."
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.endereco.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.endereco.errors|join:", " }}
+        </span>
+      </div>
+
+      <div class="space-y-1 md:col-span-2">
+        <label for="id_numero" class="block text-[11px] font-medium text-indigo-200">Número *</label>
+        <input type="text" id="id_numero" name="numero" required
+               value="{{ form.numero.value|default_if_none:'' }}"
+               placeholder="Ex.: 1250 ou S/N"
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.numero.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.numero.errors|join:", " }}
+        </span>
+      </div>
+
+      <div class="space-y-1 md:col-span-4">
+        <label for="id_complemento" class="block text-[11px] font-medium text-indigo-200">Complemento</label>
+        <input type="text" id="id_complemento" name="complemento"
+               value="{{ form.complemento.value|default_if_none:'' }}"
+               placeholder="Sala, Galpão, Bloco (opcional)"
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.complemento.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.complemento.errors|join:", " }}
+        </span>
+      </div>
+
+      <div class="space-y-1 md:col-span-3">
+        <label for="id_bairro" class="block text-[11px] font-medium text-indigo-200">Bairro *</label>
+        <input type="text" id="id_bairro" name="bairro" required
+               value="{{ form.bairro.value|default_if_none:'' }}"
+               placeholder="Bairro"
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.bairro.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.bairro.errors|join:", " }}
+        </span>
+      </div>
+
+      <div class="space-y-1 md:col-span-2">
+        <label for="id_cidade" class="block text-[11px] font-medium text-indigo-200">Cidade *</label>
+        <input type="text" id="id_cidade" name="cidade" required
+               value="{{ form.cidade.value|default_if_none:'' }}"
+               placeholder="Cidade"
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.cidade.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.cidade.errors|join:", " }}
+        </span>
+      </div>
+
+      <div class="space-y-1 md:col-span-1">
+        <label for="id_uf" class="block text-[11px] font-medium text-indigo-200">UF *</label>
+        <select id="id_uf" name="uf" required data-valor-inicial="{{ form.uf.value|default_if_none:'' }}"
+                class="w-full px-2 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+          <option value="">--</option>
+          <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
+          <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
+          <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
+          <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+          <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
+          <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
+          <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
+          <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+          <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+        </select>
+        <span class="block text-[11px] text-rose-400 {% if not form.uf.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.uf.errors|join:", " }}
+        </span>
+      </div>
+    </section>
+
+    <!-- ETAPA 3: TELEFONE E E-MAIL -->
+    <section data-step="3" data-titulo="Etapa 3 de 4 — Contato" class="hidden grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="space-y-1">
+        <label for="id_telefone" class="block text-[11px] font-medium text-indigo-200">Telefone / WhatsApp *</label>
+        <input type="tel" id="id_telefone" name="telefone" required inputmode="tel" maxlength="15"
+               value="{{ form.telefone.value|default_if_none:'' }}"
+               placeholder="(11) 99999-9999"
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.telefone.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.telefone.errors|join:", " }}
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <label for="id_email" class="block text-[11px] font-medium text-indigo-200">E-mail *</label>
+        <input type="email" id="id_email" name="email" required
+               value="{{ form.email.value|default_if_none:'' }}"
+               placeholder="compras@empresa.com.br"
+               class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+        <span class="block text-[11px] text-rose-400 {% if not form.email.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.email.errors|join:", " }}
+        </span>
+      </div>
+    </section>
+
+    <!-- ETAPA 4: PERFIL DE COMPRA -->
+    <section data-step="4" data-titulo="Etapa 4 de 4 — Perfil de Compra" class="hidden grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Faixa de Valores -->
+      <div class="space-y-1">
+        <label for="id_faixa_valor" class="block text-[11px] font-medium text-indigo-200">Faixa de Valores *</label>
+        <select id="id_faixa_valor" name="faixa_valor" required data-valor-inicial="{{ form.faixa_valor.value|default_if_none:'' }}"
+                class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+          <option value="">Selecione a faixa de valor...</option>
+          <option value="ate_50k">Até 50k</option>
+          <option value="50k_90k">50k a 90k</option>
+          <option value="90k_150k">90k a 150k</option>
+          <option value="acima_150k">Acima de 150k</option>
+        </select>
+        <span class="block text-[11px] text-rose-400 {% if not form.faixa_valor.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.faixa_valor.errors|join:", " }}
+        </span>
+      </div>
+
+      <!-- Frequência Mensal de Compra -->
+      <div class="space-y-1">
+        <label for="id_frequencia_mensal" class="block text-[11px] font-medium text-indigo-200">Frequência Mensal de Compra *</label>
+        <select id="id_frequencia_mensal" name="frequencia_mensal" required data-valor-inicial="{{ form.frequencia_mensal.value|default_if_none:'' }}"
+                class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">
+          <option value="">Selecione a frequência...</option>
+          <option value="esporadica">Esporádica (sob demanda)</option>
+          <option value="1_2_mes">1 a 2 unidades / mês</option>
+          <option value="3_5_mes">3 a 5 unidades / mês</option>
+          <option value="6_10_mes">6 a 10 unidades / mês</option>
+          <option value="acima_10_mes">Acima de 10 unidades / mês</option>
+        </select>
+        <span class="block text-[11px] text-rose-400 {% if not form.frequencia_mensal.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.frequencia_mensal.errors|join:", " }}
+        </span>
+      </div>
+
+      <!-- Modelos -->
+      <fieldset class="space-y-2 md:col-span-2" data-grupo-checkbox="modelos">
+        <legend class="text-[11px] font-medium text-indigo-200">Modelos *</legend>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="modelos" value="populares" {% if 'populares' in form.modelos.value %}checked{% endif %} class="accent-indigo-500">
+            <span>Populares</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="modelos" value="utilitarios" {% if 'utilitarios' in form.modelos.value %}checked{% endif %} class="accent-indigo-500">
+            <span>Utilitários</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="modelos" value="suvs" {% if 'suvs' in form.modelos.value %}checked{% endif %} class="accent-indigo-500">
+            <span>SUVs</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="modelos" value="pickup" {% if 'pickup' in form.modelos.value %}checked{% endif %} class="accent-indigo-500">
+            <span>Pick-up</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="modelos" value="van" {% if 'van' in form.modelos.value %}checked{% endif %} class="accent-indigo-500">
+            <span>Van</span>
+          </label>
+        </div>
+        <span class="block text-[11px] text-rose-400 {% if not form.modelos.errors %}hidden{% endif %}" data-erro-grupo>
+          {{ form.modelos.errors|join:", " }}
+        </span>
+      </fieldset>
+
+      <!-- Faixa de Ano -->
+      <fieldset class="space-y-2 md:col-span-2" data-grupo-checkbox="faixa_ano">
+        <legend class="text-[11px] font-medium text-indigo-200">Faixa de Ano *</legend>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="faixa_ano" value="menor_2020" {% if 'menor_2020' in form.faixa_ano.value %}checked{% endif %} class="accent-indigo-500">
+            <span>Menor 2020</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="faixa_ano" value="2021" {% if '2021' in form.faixa_ano.value %}checked{% endif %} class="accent-indigo-500">
+            <span>2021</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="faixa_ano" value="2022" {% if '2022' in form.faixa_ano.value %}checked{% endif %} class="accent-indigo-500">
+            <span>2022</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="faixa_ano" value="2023" {% if '2023' in form.faixa_ano.value %}checked{% endif %} class="accent-indigo-500">
+            <span>2023</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="faixa_ano" value="2024" {% if '2024' in form.faixa_ano.value %}checked{% endif %} class="accent-indigo-500">
+            <span>2024</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="faixa_ano" value="2025" {% if '2025' in form.faixa_ano.value %}checked{% endif %} class="accent-indigo-500">
+            <span>2025</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-950/80 border border-indigo-700 text-xs text-indigo-100 cursor-pointer hover:border-indigo-400">
+            <input type="checkbox" name="faixa_ano" value="2026" {% if '2026' in form.faixa_ano.value %}checked{% endif %} class="accent-indigo-500">
+            <span>2026</span>
+          </label>
+        </div>
+        <span class="block text-[11px] text-rose-400 {% if not form.faixa_ano.errors %}hidden{% endif %}" data-erro-grupo>
+          {{ form.faixa_ano.errors|join:", " }}
+        </span>
+      </fieldset>
+
+      <!-- Observações sobre necessidades/objetivos -->
+      <div class="space-y-1 md:col-span-2">
+        <label for="id_perfil_compra" class="block text-[11px] font-medium text-indigo-200">
+          Observações sobre as necessidades / objetivos
+        </label>
+        <textarea id="id_perfil_compra" name="perfil_compra" rows="3"
+                  placeholder="Descreva necessidades, metas de compra, exigências de documentação ou condições comerciais..."
+                  class="w-full px-3 py-2 text-xs text-white bg-indigo-950/80 border border-indigo-700 rounded-lg focus:outline-none focus:border-indigo-400">{{ form.perfil_compra.value|default_if_none:'' }}</textarea>
+        <span class="block text-[11px] text-rose-400 {% if not form.perfil_compra.errors %}hidden{% endif %}" data-erro-campo>
+          {{ form.perfil_compra.errors|join:", " }}
+        </span>
+      </div>
+    </section>
+
+    <!-- Botões de Navegação e Submit -->
+    <div class="pt-3 border-t border-indigo-800/80 flex items-center justify-between gap-3">
+      <button type="button" id="btn-voltar"
+              class="hidden px-4 py-2 text-xs font-medium text-indigo-200 bg-indigo-800/60 hover:bg-indigo-800 rounded-lg transition">
+        ← Anterior
+      </button>
+
+      <div class="ml-auto flex items-center gap-2">
+        <button type="button" id="btn-avancar"
+                class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">
+          Próximo →
+        </button>
+        <button type="submit" id="btn-concluir"
+                class="hidden px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition">
+          Salvar
+        </button>
+      </div>
     </div>
   </form>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('form-crm-wizard');
+    if (!form) return;
+
+    const steps = Array.from(form.querySelectorAll('[data-step]'));
+    const indicadores = Array.from(document.querySelectorAll('[data-step-indicador]'));
+    const btnVoltar = document.getElementById('btn-voltar');
+    const btnAvancar = document.getElementById('btn-avancar');
+    const btnConcluir = document.getElementById('btn-concluir');
+    const subtitulo = document.getElementById('wizard-subtitulo');
+    const badge = document.getElementById('wizard-badge');
+    const barra = document.getElementById('wizard-barra');
+
+    let etapaAtual = 1;
+    const totalEtapas = steps.length;
+    const soDigitos = (v) => v.replace(/\D/g, '');
+
+    // Restaura valores selecionados em <select> (edição ou retorno com erro do Django)
+    form.querySelectorAll('select[data-valor-inicial]').forEach((sel) => {
+      if (sel.dataset.valorInicial) sel.value = sel.dataset.valorInicial;
+    });
+
+    // Máscara CNPJ
+    const cnpjInput = document.getElementById('id_cnpj');
+    cnpjInput?.addEventListener('input', (e) => {
+      let v = soDigitos(e.target.value).slice(0, 14);
+      v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+      v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+      v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+      v = v.replace(/(\d{4})(\d)/, '$1-$2');
+      e.target.value = v;
+    });
+
+    // Máscara Telefone
+    const telInput = document.getElementById('id_telefone');
+    telInput?.addEventListener('input', (e) => {
+      let v = soDigitos(e.target.value).slice(0, 11);
+      v = v.length > 10
+        ? v.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3')
+        : v.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+      e.target.value = v.replace(/-$/, '');
+    });
+
+    // Validação CNPJ
+    function validarCNPJ(cnpj) {
+      const num = soDigitos(cnpj);
+      if (num.length !== 14 || /^(\d)\1+$/.test(num)) return false;
+      const calc = (base, pesos) => {
+        const soma = base.split('').reduce((acc, d, i) => acc + Number(d) * pesos[i], 0);
+        const resto = soma % 11;
+        return resto < 2 ? 0 : 11 - resto;
+      };
+      const d1 = calc(num.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+      const d2 = calc(num.slice(0, 12) + d1, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+      return num.endsWith(`${d1}${d2}`);
+    }
+
+    // Consulta CEP via ViaCEP
+    const cepInput = document.getElementById('id_cep');
+    const cepStatus = document.getElementById('cep-status');
+    let ultimoCepConsultado = '';
+
+    async function consultarCEP(cepLimpo) {
+      if (cepLimpo.length !== 8 || cepLimpo === ultimoCepConsultado) return;
+      ultimoCepConsultado = cepLimpo;
+      cepStatus?.classList.remove('hidden');
+
+      try {
+        const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+        const dados = await resp.json();
+        if (dados.erro) {
+          mostrarErroCampo(cepInput, 'CEP não encontrado.');
+          return;
+        }
+        limparErroCampo(cepInput);
+        document.getElementById('id_endereco').value = dados.logradouro || '';
+        document.getElementById('id_bairro').value = dados.bairro || '';
+        document.getElementById('id_cidade').value = dados.localidade || '';
+        document.getElementById('id_uf').value = dados.uf || '';
+        document.getElementById('id_numero').focus();
+      } catch {
+        mostrarErroCampo(cepInput, 'Falha ao consultar CEP. Preencha manualmente.');
+      } finally {
+        cepStatus?.classList.add('hidden');
+      }
+    }
+
+    cepInput?.addEventListener('input', (e) => {
+      const v = soDigitos(e.target.value).slice(0, 8);
+      e.target.value = v.length > 5 ? `${v.slice(0, 5)}-${v.slice(5)}` : v;
+      if (v.length === 8) consultarCEP(v);
+    });
+
+    function mostrarErroCampo(campo, msg) {
+      const span = campo.closest('.space-y-1')?.querySelector('[data-erro-campo]');
+      campo.classList.add('border-rose-500');
+      if (span) {
+        span.textContent = msg;
+        span.classList.remove('hidden');
+      }
+    }
+
+    function limparErroCampo(campo) {
+      const span = campo.closest('.space-y-1')?.querySelector('[data-erro-campo]');
+      campo.classList.remove('border-rose-500');
+      if (span) {
+        span.textContent = '';
+        span.classList.add('hidden');
+      }
+    }
+
+    function validarEtapa(numeroEtapa) {
+      const secao = steps[numeroEtapa - 1];
+      let valido = true;
+
+      secao.querySelectorAll('input[required], select[required], textarea[required]').forEach((campo) => {
+        limparErroCampo(campo);
+        const valor = campo.value.trim();
+
+        if (!valor) {
+          mostrarErroCampo(campo, 'Campo obrigatório.');
+          valido = false;
+          return;
+        }
+        if (campo.id === 'id_cnpj' && !validarCNPJ(valor)) {
+          mostrarErroCampo(campo, 'CNPJ inválido.');
+          valido = false;
+        }
+        if (campo.id === 'id_cep' && soDigitos(valor).length !== 8) {
+          mostrarErroCampo(campo, 'CEP inválido.');
+          valido = false;
+        }
+        if (campo.id === 'id_telefone' && soDigitos(valor).length < 10) {
+          mostrarErroCampo(campo, 'Telefone inválido.');
+          valido = false;
+        }
+        if (campo.id === 'id_email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) {
+          mostrarErroCampo(campo, 'E-mail inválido.');
+          valido = false;
+        }
+      });
+
+      secao.querySelectorAll('[data-grupo-checkbox]').forEach((grupo) => {
+        const marcados = grupo.querySelectorAll('input[type="checkbox"]:checked').length;
+        const erroSpan = grupo.querySelector('[data-erro-grupo]');
+        if (marcados === 0) {
+          erroSpan.textContent = 'Selecione pelo menos uma opção.';
+          erroSpan.classList.remove('hidden');
+          valido = false;
+        } else {
+          erroSpan.textContent = '';
+          erroSpan.classList.add('hidden');
+        }
+      });
+
+      return valido;
+    }
+
+    function renderizarEtapa(novaEtapa) {
+      etapaAtual = novaEtapa;
+      const pct = Math.round((etapaAtual / totalEtapas) * 100);
+
+      steps.forEach((sec, idx) => {
+        const ativa = idx + 1 === etapaAtual;
+        sec.classList.toggle('hidden', !ativa);
+        sec.classList.toggle('grid', ativa);
+        if (ativa) subtitulo.textContent = sec.dataset.titulo;
+      });
+
+      indicadores.forEach((ind, idx) => {
+        const num = idx + 1;
+        const circulo = ind.querySelector('span:first-child');
+        const concluida = num < etapaAtual;
+        const atual = num === etapaAtual;
+
+        ind.classList.toggle('text-white', atual || concluida);
+        ind.classList.toggle('font-semibold', atual);
+        ind.classList.toggle('text-indigo-300', !atual && !concluida);
+
+        circulo.className = 'w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 ' +
+          (concluida
+            ? 'bg-emerald-600 text-white'
+            : atual
+              ? 'bg-indigo-600 text-white'
+              : 'bg-indigo-950 border border-indigo-700');
+        circulo.textContent = concluida ? '✓' : String(num);
+      });
+
+      barra.style.width = `${pct}%`;
+      badge.textContent = `${pct}% concluído`;
+
+      btnVoltar.classList.toggle('hidden', etapaAtual === 1);
+      btnAvancar.classList.toggle('hidden', etapaAtual === totalEtapas);
+      btnConcluir.classList.toggle('hidden', etapaAtual !== totalEtapas);
+    }
+
+    btnAvancar.addEventListener('click', () => {
+      if (validarEtapa(etapaAtual) && etapaAtual < totalEtapas) {
+        renderizarEtapa(etapaAtual + 1);
+      }
+    });
+
+    btnVoltar.addEventListener('click', () => {
+      if (etapaAtual > 1) renderizarEtapa(etapaAtual - 1);
+    });
+
+    form.addEventListener('submit', (e) => {
+      if (!validarEtapa(etapaAtual)) e.preventDefault();
+    });
+
+    // Se o Django devolver erro de validação no POST, abre diretamente na etapa com erro
+    const etapaComErro = steps.findIndex((sec) =>
+      Array.from(sec.querySelectorAll('[data-erro-campo], [data-erro-grupo]')).some((el) => el.textContent.trim() !== '')
+    );
+    renderizarEtapa(etapaComErro >= 0 ? etapaComErro + 1 : 1);
+  });
+</script>
 {% endblock %}
